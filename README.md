@@ -22,6 +22,18 @@ cd stamply
 npm install --legacy-peer-deps
 ```
 
+## Backend Setup
+
+Install backend dependencies and start the Flask server:
+
+```bash
+pip install flask flask-cors qrcode[pil]
+python backend.py
+```
+
+The backend serves mock data and generates a QR code for the mock user at `/user/qr`.
+
+
 After install you can run the project with Expo:
 
 ```bash
@@ -38,6 +50,11 @@ Open the project in Expo Go (scan the QR) or press `a` / `i` in the terminal to 
 
 ```bash
 npm start
+```
+
+Or you can use the command below to test it on a browser
+```bash
+npm run web
 ```
 
 - Lint (ESLint):
