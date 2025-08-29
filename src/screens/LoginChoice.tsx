@@ -5,7 +5,7 @@ import tw from 'twrnc';
 export default function LoginChoiceScreen({ navigation }) {
   return (
     <View style={tw`flex-1 items-center justify-center bg-gray-50`}>
-      <Text style={tw`text-2xl font-bold mb-8`}>Welcome to Stamply</Text>
+  <Text style={tw`text-2xl font-bold mb-8`}>Welcome to Stampro</Text>
       <TouchableOpacity
         style={tw`mb-6 px-8 py-4 bg-indigo-600 rounded-xl`}
         onPress={() => navigation.replace('HomeTabs')}

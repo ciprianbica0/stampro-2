@@ -1,7 +1,7 @@
 export default {
   "expo": {
-    "name": "stamply",
-    "slug": "stamply",
+  "name": "stampro",
+  "slug": "stampro",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/stampro-logo-min-no-bg.png",

@@ -36,7 +36,7 @@ const CardFront: React.FC<CardFrontProps> = ({ username, active, best, streak })
 
 const CardBack: React.FC = () => (
   <View style={tw`bg-neutral-800 rounded-3xl p-6 items-center justify-center flex-1`}> 
-    <Text style={tw`text-lg font-bold text-white mb-4`}>Your Stamply QR</Text>
+  <Text style={tw`text-lg font-bold text-white mb-4`}>Your Stampro QR</Text>
     <View style={tw`bg-white rounded-lg w-40 h-40 items-center justify-center mb-4`}>
       <Image
         source={{ uri: 'http://localhost:4000/user/qr' }}

@@ -1,6 +1,6 @@
-# stamply
+# stampro
 
-A small Expo-based React Native demo app (TypeScript) — Stamply.
+A small Expo-based React Native demo app (TypeScript) — Stampro.
 
 ## Prerequisites
 
@@ -18,7 +18,7 @@ Clone the repo and install dependencies. If you hit peer-dependency errors, use 
 
 ```bash
 git clone <repo-url>
-cd stamply
+cd stampro
 npm install --legacy-peer-deps
 ```
 
