@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { View, Text, TouchableWithoutFeedback, Animated, useWindowDimensions } from 'react-native';
 import tw from 'twrnc';
 import { Image } from 'react-native';
+import { apiService } from '../services/api';
 
 // Stat: small label + bold value
 type StatProps = { label: string; value: string | number };
@@ -39,7 +40,7 @@ const CardBack: React.FC = () => (
   <Text style={tw`text-lg font-bold text-white mb-4`}>Your Stampro QR</Text>
     <View style={tw`bg-white rounded-lg w-40 h-40 items-center justify-center mb-4`}>
       <Image
-        source={{ uri: 'http://localhost:4000/user/qr' }}
+        source={{ uri: apiService.getUserQrUrl() }}
         style={{ width: 120, height: 120 }}
         resizeMode="contain"
       />

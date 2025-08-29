@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import tw from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
+import { apiService } from '../services/api';
 
 export default function CreateOfferScreen() {
   const [title, setTitle] = useState('');
@@ -9,12 +10,12 @@ export default function CreateOfferScreen() {
   const navigation = useNavigation();
 
   const handleCreate = async () => {
-    await fetch('http://localhost:4000/offers', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, stamps }),
-    });
-    navigation.goBack();
+    try {
+      await apiService.createOffer({ title, stamps });
+      navigation.goBack();
+    } catch (error) {
+      console.error('Error creating offer:', error);
+    }
   };
 
   return (
@@ -29,7 +30,7 @@ export default function CreateOfferScreen() {
       <View style={tw`w-10/12 mb-6 items-center`}>
         <Text style={tw`text-lg mb-2`}>Stamps needed: {stamps}</Text>
         <View style={tw`flex-row mb-2 flex-wrap`}>
-          {[...Array(stamps)].map((_, i) => (
+          {Array.from({ length: stamps }, (_, i) => (
             <Text key={i} style={tw`text-yellow-500 text-xl`}>★</Text>
           ))}
         </View>
@@ -51,7 +52,9 @@ export default function CreateOfferScreen() {
       </View>
       <TouchableOpacity
         style={tw`bg-emerald-600 px-8 py-4 rounded-xl`}
-        onPress={handleCreate}
+        onPress={() => {
+          handleCreate().catch(console.error);
+        }}
         disabled={!title}
       >
         <Text style={tw`text-white text-lg font-semibold`}>Create Offer</Text>

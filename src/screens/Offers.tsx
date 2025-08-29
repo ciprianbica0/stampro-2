@@ -2,32 +2,41 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, FlatList } from 'react-native';
 import tw from 'twrnc';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
-
-type Offer = {
-  id: string;
-  title: string;
-  stamps: number;
-  image?: string;
-};
+import { apiService } from '../services/api';
+import type { Offer, Cafe } from '../types/Api';
 
 export default function OffersScreen() {
-  const [cafe, setCafe] = useState<{ username: string } | null>(null);
+  const [cafe, setCafe] = useState<Cafe | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
   const navigation = useNavigation();
   const isFocused = useIsFocused();
 
   useEffect(() => {
-    fetch('http://localhost:4000/cafe')
-      .then(res => res.json())
-      .then(data => setCafe(data))
-      .catch(() => setCafe(null));
+    const loadCafe = async () => {
+      try {
+        const cafeData = await apiService.getCafe();
+        setCafe(cafeData);
+      } catch (error) {
+        console.error('Error fetching cafe:', error);
+        setCafe(null);
+      }
+    };
+
+    loadCafe().catch(console.error);
   }, []);
 
   useEffect(() => {
-    fetch('http://localhost:4000/offers')
-      .then(res => res.json())
-      .then(data => setOffers(data))
-      .catch(() => setOffers([]));
+    const loadOffers = async () => {
+      try {
+        const offersData = await apiService.getOffers();
+        setOffers(offersData);
+      } catch (error) {
+        console.error('Error fetching offers:', error);
+        setOffers([]);
+      }
+    };
+
+    loadOffers().catch(console.error);
   }, [isFocused]);
 
   return (
@@ -67,7 +76,7 @@ export default function OffersScreen() {
               <Text style={tw`text-lg font-bold text-gray-800`}>{item.title}</Text>
               <View style={tw`flex-row items-center mt-1 flex-wrap`}>
                 <Text style={tw`text-sm text-gray-600 mr-2`}>Stamps needed:</Text>
-                {[...Array(item.stamps > 20 ? 20 : item.stamps)].map((_, i) => (
+                {Array.from({ length: Math.min(item.stamps, 20) }, (_, i) => (
                   <Text key={i} style={tw`text-yellow-500 text-lg`}>★</Text>
                 ))}
               </View>

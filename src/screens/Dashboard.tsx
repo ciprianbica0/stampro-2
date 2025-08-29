@@ -3,47 +3,34 @@ import { SafeAreaView, ScrollView, View, Text, FlatList, Image, TouchableOpacity
 import tw from 'twrnc';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '../types/navigation';
-// Remove mock data import; will fetch from backend
+import { apiService } from '../services/api';
+import type { Card, Offer, User } from '../types/Api';
 import ProgressBar from '../components/ProgressBar';
 import HeroLoyaltyCard from '../components/HeroLoyaltyCard';
 
 export default function Dashboard({ navigation }: NativeStackScreenProps<HomeStackParamList, 'Dashboard'>) {
-  type Card = {
-    id: string;
-    brand: string;
-    stamps: number;
-    totalStamps: number;
-    progress: number;
-    // add other fields as needed
-  };
-  type Offer = {
-    id: string;
-    title: string;
-    subtitle: string;
-    image: string;
-  };
-  type User = {
-    username: string;
-  };
-
   const [cards, setCards] = React.useState<Card[]>([]);
   const [offers, setOffers] = React.useState<Offer[]>([]);
-  const [user, setUser] = React.useState<User>({ username: '' });
+  const [user, setUser] = React.useState<User>({ username: '', type: 'customer' });
   const streak = 6; // mock
 
   React.useEffect(() => {
-    fetch('http://localhost:4000/cards')
-      .then(res => res.json())
-      .then(setCards)
-      .catch(err => console.error('Error fetching cards:', err));
-    fetch('http://localhost:4000/offers')
-      .then(res => res.json())
-      .then(setOffers)
-      .catch(err => console.error('Error fetching offers:', err));
-    fetch('http://localhost:4000/user')
-      .then(res => res.json())
-      .then(setUser)
-      .catch(err => console.error('Error fetching user:', err));
+    const loadData = async () => {
+      try {
+        const [cardsData, offersData, userData] = await Promise.all([
+          apiService.getCards(),
+          apiService.getOffers(),
+          apiService.getUser(),
+        ]);
+        setCards(cardsData);
+        setOffers(offersData);
+        setUser(userData);
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+      }
+    };
+
+    loadData().catch(console.error);
   }, []);
 
   const activeCards = cards.filter(c => c.progress > 0).length;
