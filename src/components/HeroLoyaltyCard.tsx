@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { View, Text, TouchableWithoutFeedback, Animated, useWindowDimensions } from 'react-native';
 import tw from 'twrnc';
+import { Image } from 'react-native';
 
 // Stat: small label + bold value
 type StatProps = { label: string; value: string | number };
@@ -37,7 +38,11 @@ const CardBack: React.FC = () => (
   <View style={tw`bg-neutral-800 rounded-3xl p-6 items-center justify-center flex-1`}> 
     <Text style={tw`text-lg font-bold text-white mb-4`}>Your Stamply QR</Text>
     <View style={tw`bg-white rounded-lg w-40 h-40 items-center justify-center mb-4`}>
-      <Text style={tw`text-sm text-gray-500`}>QR</Text>
+      <Image
+        source={{ uri: 'http://localhost:4000/user/qr' }}
+        style={{ width: 120, height: 120 }}
+        resizeMode="contain"
+      />
     </View>
     <Text style={tw`text-sm text-neutral-300 text-center`}>Use this to collect stamps at merchants</Text>
   </View>
