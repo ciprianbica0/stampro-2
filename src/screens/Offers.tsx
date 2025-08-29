@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, FlatList } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, Image, FlatList } from 'react-native';
 import tw from 'twrnc';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import type { NavigationProp } from '@react-navigation/native';
@@ -43,21 +43,23 @@ export default function OffersScreen() {
   }, [isFocused]);
 
   return (
-    <View style={tw`flex-1 items-center bg-gray-50`}>
-      <Text style={tw`text-2xl font-bold mt-8 mb-2`}>Cafe Offers</Text>
-      <Text style={tw`text-lg text-gray-700 mb-6`}>
-        {cafe ? `Welcome, ${cafe.username}` : 'Loading cafe name...'}
-      </Text>
+    <SafeAreaView style={tw`flex-1 bg-gray-50`}>
       <FlatList
         data={offers}
         keyExtractor={item => item.id}
+        contentContainerStyle={tw`pt-6 pb-8 items-center`}
         ListHeaderComponent={
-          <View style={tw`w-full items-center mt-4`}>
-            <View style={tw`w-32 h-32 mb-4 justify-center items-center`}>
+          <View style={tw`w-full items-center mb-4`}>
+            <Text style={tw`text-2xl font-bold mb-2`}>Cafe Offers</Text>
+            <Text style={tw`text-lg text-gray-700 mb-4`}>
+              {cafe ? `Welcome, ${cafe.username}` : 'Loading cafe name...'}
+            </Text>
+
+            <View style={tw`w-full items-center mb-4`}> 
               <Image
                 source={{ uri: 'https://picsum.photos/200/200?blur=2' }}
-                style={{ width: 128, height: 128, position: 'absolute', borderRadius: 16, opacity: 0.7 }}
-                blurRadius={10}
+                style={tw`w-32 h-32 rounded-lg mb-3 opacity-80`}
+                blurRadius={8}
               />
               <TouchableOpacity
                 style={tw`bg-emerald-600 rounded-full w-16 h-16 justify-center items-center shadow-lg`}
@@ -65,12 +67,12 @@ export default function OffersScreen() {
               >
                 <Text style={tw`text-white text-3xl font-bold`}>+</Text>
               </TouchableOpacity>
+              <Text style={tw`text-gray-500 mt-3`}>Add a new offer</Text>
             </View>
-            <Text style={tw`text-gray-500 mb-4`}>Add a new offer</Text>
           </View>
         }
         renderItem={({ item }) => (
-          <View style={tw`w-11/12 bg-white rounded-xl shadow p-4 mb-3 flex-row items-center`}>
+          <View style={tw`w-11/12 bg-white rounded-xl shadow p-4 mb-3 flex-row items-center`}> 
             <Image
               source={{ uri: item.image || `https://picsum.photos/60/60?random=${item.id}` }}
               style={tw`w-14 h-14 rounded-lg mr-4`}
@@ -87,6 +89,6 @@ export default function OffersScreen() {
           </View>
         )}
       />
-    </View>
+    </SafeAreaView>
   );
 }

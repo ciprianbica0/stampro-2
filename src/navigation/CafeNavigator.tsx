@@ -1,7 +1,7 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Ionicons } from '@expo/vector-icons';
 import OffersScreen from '../screens/Offers';
 import SettingsScreen from '../screens/Settings';
 import ScanScreen from '../screens/Scan';
@@ -16,10 +16,10 @@ function CafeTabs() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarIcon: ({ color, size }) => {
-          let name: React.ComponentProps<typeof Ionicons>['name'] = 'home-outline';
-          if (route.name === 'Offers') name = 'pricetag-outline';
+          let name: keyof typeof Ionicons.glyphMap = 'home-outline';
+          if (route.name === 'Offers') name = 'storefront-outline';
           if (route.name === 'Settings') name = 'settings-outline';
-          if (route.name === 'Scan') name = 'scan-outline';
+          if (route.name === 'Scan') name = 'camera-outline';
           return <Ionicons name={name} size={size} color={color} />;
         },
         tabBarActiveTintColor: '#059669',
