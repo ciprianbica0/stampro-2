@@ -1,6 +1,12 @@
 import axios from 'axios';
 import { ApiError } from '../types/Api';
 
+/**
+ * API Configuration
+ * Following Clean Architecture - this is part of our Data Layer
+ * Contains axios instance configuration and endpoint definitions
+ */
+
 // API configuration
 // For React Native development, localhost doesn't work from device/simulator
 // We need to use the actual machine IP address

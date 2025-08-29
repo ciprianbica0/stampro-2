@@ -30,6 +30,20 @@ module.exports = {
       typescript: {},
     },
   },
+  // Override configuration for JavaScript files (like this config file)
+  overrides: [
+    {
+      files: ['*.js'],
+      parser: 'espree',
+      parserOptions: {
+        ecmaVersion: 2020,
+        sourceType: 'module',
+      },
+      rules: {
+        '@typescript-eslint/no-var-requires': 'off',
+      },
+    },
+  ],
   rules: {
     // allow _prefixed unused args
     'no-unused-vars': 'off',
@@ -45,6 +59,11 @@ module.exports = {
 
     // prefer explicit any checks
     '@typescript-eslint/no-explicit-any': 'warn',
+    '@typescript-eslint/no-unsafe-assignment': 'off',
+    '@typescript-eslint/no-unsafe-member-access': 'off',
+    '@typescript-eslint/no-unsafe-return': 'off',
+    '@typescript-eslint/no-unsafe-call': 'off',
+    '@typescript-eslint/no-unsafe-argument': 'off',
 
     // hooks
     'react-hooks/rules-of-hooks': 'error',

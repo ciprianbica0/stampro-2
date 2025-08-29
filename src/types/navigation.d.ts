@@ -10,3 +10,14 @@ export type HomeStackParamList = {
   CardDetails: { cardId: string } | undefined;
   Scan: undefined;
 };
+
+export type CafeStackParamList = {
+  CafeTabs: undefined;
+  CreateOffer: undefined;
+};
+
+export type CafeTabParamList = {
+  Offers: undefined;
+  Scan: undefined;
+  Settings: undefined;
+};

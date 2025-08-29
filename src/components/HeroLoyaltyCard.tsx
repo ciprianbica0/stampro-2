@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { View, Text, TouchableWithoutFeedback, Animated, useWindowDimensions } from 'react-native';
 import tw from 'twrnc';
 import { Image } from 'react-native';
-import { apiService } from '../services/api';
+import { apiService } from '../services';
 
 // Stat: small label + bold value
 type StatProps = { label: string; value: string | number };

@@ -3,45 +3,51 @@ import { SafeAreaView, ScrollView, View, Text, FlatList, Image, TouchableOpacity
 import tw from 'twrnc';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '../types/navigation';
-import { apiService } from '../services/api';
+import { apiService } from '../services';
 import type { Card, Offer, User } from '../types/Api';
 import ProgressBar from '../components/ProgressBar';
 import HeroLoyaltyCard from '../components/HeroLoyaltyCard';
 
-export default function Dashboard({ navigation }: NativeStackScreenProps<HomeStackParamList, 'Dashboard'>) {
+type DashboardProps = NativeStackScreenProps<HomeStackParamList, 'Dashboard'>;
+
+export default function Dashboard({ navigation }: DashboardProps) {
   const [cards, setCards] = React.useState<Card[]>([]);
   const [offers, setOffers] = React.useState<Offer[]>([]);
   const [user, setUser] = React.useState<User>({ username: '', type: 'customer' });
   const streak = 6; // mock
 
   React.useEffect(() => {
-    const loadData = async () => {
+    const loadData = async (): Promise<void> => {
       try {
-        const [cardsData, offersData, userData] = await Promise.all([
-          apiService.getCards(),
-          apiService.getOffers(),
-          apiService.getUser(),
-        ]);
+        // Load data with proper error handling and type safety
+        const cardsData = await apiService.getCards();
+        const offersData = await apiService.getOffers();
+        const userData = await apiService.getUser();
+        
         setCards(cardsData);
         setOffers(offersData);
         setUser(userData);
       } catch (error) {
         console.error('Error loading dashboard data:', error);
+        // Set default values on error
+        setCards([]);
+        setOffers([]);
+        setUser({ username: 'Guest', type: 'customer' });
       }
     };
 
-    loadData().catch(console.error);
+    void loadData();
   }, []);
 
-  const activeCards = cards.filter(c => c.progress > 0).length;
-  const bestProgress = cards.length > 0 ? Math.max(...cards.map(c => c.progress)) : 0;
+  const activeCards = cards.filter((c) => c.progress > 0).length;
+  const bestProgress = cards.length > 0 ? Math.max(...cards.map((c) => c.progress)) : 0;
 
   const renderOffer = ({ item }: { item: Offer }) => (
     <View style={tw`w-56 mr-3 bg-white rounded-2xl overflow-hidden shadow`}>
-      <Image source={{ uri: item.image }} style={tw`h-28 w-full`} />
+      <Image source={{ uri: item.image || '' }} style={tw`h-28 w-full`} />
       <View style={tw`p-3`}>
         <Text style={tw`font-semibold text-gray-800`}>{item.title}</Text>
-        <Text style={tw`text-xs text-gray-500 mt-1`}>{item.subtitle}</Text>
+        <Text style={tw`text-xs text-gray-500 mt-1`}>{item.subtitle || ''}</Text>
       </View>
     </View>
   );
@@ -86,7 +92,7 @@ export default function Dashboard({ navigation }: NativeStackScreenProps<HomeSta
           best={bestProgress}
           streak={streak}
           flipped={flipped}
-          onFlip={() => setFlipped(v => !v)}
+          onFlip={() => setFlipped((v) => !v)}
         />
 
         <View style={tw`mb-4`}>
@@ -99,7 +105,7 @@ export default function Dashboard({ navigation }: NativeStackScreenProps<HomeSta
             horizontal
             showsHorizontalScrollIndicator={false}
             renderItem={renderOffer}
-            keyExtractor={o => o.id}
+            keyExtractor={(o) => o.id}
           />
         </View>
 
@@ -108,7 +114,7 @@ export default function Dashboard({ navigation }: NativeStackScreenProps<HomeSta
           <FlatList
             data={cards}
             renderItem={renderCard}
-            keyExtractor={c => c.id}
+            keyExtractor={(c) => c.id}
             scrollEnabled={false}
           />
         </View>

@@ -6,9 +6,9 @@ import tw from 'twrnc';
 export default function ScanScreen() {
   const openCamera = () => {
     if (Platform.OS === 'android') {
-      Linking.openURL('intent://#Intent;action=android.media.action.IMAGE_CAPTURE;end;');
+      void Linking.openURL('intent://#Intent;action=android.media.action.IMAGE_CAPTURE;end;');
     } else if (Platform.OS === 'ios') {
-      Linking.openURL('camera://');
+      void Linking.openURL('camera://');
     } else {
       Alert.alert('Not supported', 'Camera opening is only supported on mobile devices.');
     }

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import tw from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
-import { apiService } from '../services/api';
+import { apiService } from '../services';
 
 export default function CreateOfferScreen() {
   const [title, setTitle] = useState('');
