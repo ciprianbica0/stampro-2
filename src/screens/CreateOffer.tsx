@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
-import tw from 'twrnc';
-import { useNavigation } from '@react-navigation/native';
-import { apiService } from '../services';
+import { useNavigation } from "@react-navigation/native";
+import React, { useState } from "react";
+import { View, Text, TextInput, TouchableOpacity } from "react-native";
+import tw from "twrnc";
+
+import { apiService } from "../services";
 
 export default function CreateOfferScreen() {
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState("");
   const [stamps, setStamps] = useState(5);
   const navigation = useNavigation();
 
@@ -14,7 +15,7 @@ export default function CreateOfferScreen() {
       await apiService.createOffer({ title, stamps });
       navigation.goBack();
     } catch (error) {
-      console.error('Error creating offer:', error);
+      console.error("Error creating offer:", error);
     }
   };
 
@@ -31,20 +32,26 @@ export default function CreateOfferScreen() {
         <Text style={tw`text-lg mb-2`}>Stamps needed: {stamps}</Text>
         <View style={tw`flex-row mb-2 flex-wrap`}>
           {Array.from({ length: stamps }, (_, i) => (
-            <Text key={i} style={tw`text-yellow-500 text-xl`}>★</Text>
+            <Text key={i} style={tw`text-yellow-500 text-xl`}>
+              ★
+            </Text>
           ))}
         </View>
         <View style={tw`flex-row items-center justify-center mt-2`}>
           <TouchableOpacity
             style={tw`bg-gray-200 px-4 py-2 rounded-l`}
-            onPress={() => setStamps(Math.max(1, stamps - 1))}
+            onPress={() => {
+              setStamps(Math.max(1, stamps - 1));
+            }}
           >
             <Text style={tw`text-lg`}>-</Text>
           </TouchableOpacity>
           <Text style={tw`px-4`}>{stamps}</Text>
           <TouchableOpacity
             style={tw`bg-gray-200 px-4 py-2 rounded-r`}
-            onPress={() => setStamps(Math.min(20, stamps + 1))}
+            onPress={() => {
+              setStamps(Math.min(20, stamps + 1));
+            }}
           >
             <Text style={tw`text-lg`}>+</Text>
           </TouchableOpacity>
