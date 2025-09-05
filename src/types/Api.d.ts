@@ -1,6 +1,6 @@
 export interface User {
   username: string;
-  type: 'customer' | 'cafe';
+  type: "customer" | "cafe";
 }
 
 export interface Card {

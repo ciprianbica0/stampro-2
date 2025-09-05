@@ -1,9 +1,10 @@
-import React from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { NavigationContainer } from '@react-navigation/native';
-import HomeStackScreen from './home/HomeStackScreen';
-import CafeNavigator from './CafeNavigator';
-import LoginChoiceScreen from '../screens/LoginChoice';
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import React from "react";
+
+import CafeNavigator from "./CafeNavigator";
+import HomeStackScreen from "./home/HomeStackScreen";
+import LoginChoiceScreen from "../screens/LoginChoice";
 
 const RootStack = createNativeStackNavigator();
 
