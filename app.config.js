@@ -1,3 +1,6 @@
+// Load environment variables at config time so we can expose them via Expo's `extra`
+import "dotenv/config";
+
 export default {
   expo: {
     name: "stampro",
@@ -24,6 +27,10 @@ export default {
     },
     web: {
       favicon: "./assets/stampro-logo-min-no-bg.png",
+    },
+    // Expose values to the running app via Constants.manifest.extra
+    extra: {
+      EXPO_APP_VERSION: process.env.EXPO_APP_VERSION,
     },
   },
 };
