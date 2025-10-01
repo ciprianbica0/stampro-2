@@ -1,46 +1,39 @@
-import axios from "axios";
-
-import { ApiError } from "../types/Api";
-
 /**
- * API Configuration
+ * Service Configuration
  * Following Clean Architecture - this is part of our Data Layer
- * Contains axios instance configuration and endpoint definitions
+ *
+ * Central configuration for all data services.
+ * Contains constants for database table names and service settings.
  */
 
-// API configuration
-// For React Native development, localhost doesn't work from device/simulator
-// We need to use the actual machine IP address
-
-const API_BASE_URL = __DEV__
-  ? "http://192.168.1.251:4000/api" // Development: use your machine's IP
-  : "https://your-production-api.com/api"; // Production: use your deployed API
-
-// Create axios instance with default configuration
-export const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  timeout: 10000, // 10 second timeout
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-// Add response interceptor for error handling
-apiClient.interceptors.response.use(
-  (response) => response,
-  (error: ApiError) => {
-    console.error("API Error:", error.response?.data ?? error.message);
-    return Promise.reject(error);
-  },
-);
-
-export const API_ENDPOINTS = {
-  health: "/health",
-  user: "/user",
-  userQr: "/user/qr",
-  cards: "/cards",
-  offers: "/offers",
-  cafe: "/cafe",
+/**
+ * Supabase table names
+ * Central source of truth for database table references
+ *
+ * Using constants ensures:
+ * - No typos in table names
+ * - Easy refactoring if table names change
+ * - Type safety with 'as const'
+ * - Single source of truth (DRY principle)
+ */
+export const SUPABASE_TABLES = {
+  USERS: "users",
+  CARDS: "cards",
+  OFFERS: "offers",
+  CAFES: "cafes",
+  STATUS_PING: "status_ping",
 } as const;
 
-export default API_BASE_URL;
+/**
+ * Service configuration options
+ */
+export const SERVICE_CONFIG = {
+  // Default timeout for operations (in ms)
+  DEFAULT_TIMEOUT: 10000,
+
+  // Whether to use mock data in development
+  USE_MOCKS_IN_DEV: true,
+
+  // Delay for mock data responses (in ms)
+  MOCK_DELAY: 400,
+} as const;

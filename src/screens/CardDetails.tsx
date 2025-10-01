@@ -4,15 +4,43 @@ import { SafeAreaView, View, Text, TouchableOpacity } from "react-native";
 import tw from "twrnc";
 
 import { ProgressBar } from "../components/ProgressBar";
-import { MOCK_CARDS } from "../data/mock";
+import { apiService } from "../services";
+import type { Card } from "../types/Api";
 import { HomeStackParamList } from "../types/navigation";
 
 export default function CardDetails({
   route,
   navigation,
 }: NativeStackScreenProps<HomeStackParamList, "CardDetails">) {
-  const cardId = route.params?.cardId ?? MOCK_CARDS[0].id;
-  const card = MOCK_CARDS.find((c) => c.id === cardId) ?? MOCK_CARDS[0];
+  const cardId = route.params?.cardId;
+  const [card, setCard] = React.useState<Card | null>(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    const loadCards = async (): Promise<void> => {
+      try {
+        const data = await apiService.getCards();
+        const foundCard = data.find((c) => c.id === cardId) ?? data[0];
+        setCard(foundCard ?? null);
+      } catch (error) {
+        console.error("Error loading card:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCards().catch(() => {});
+  }, [cardId]);
+
+  if (loading || !card) {
+    return (
+      <SafeAreaView
+        style={tw`flex-1 bg-gray-50 p-4 items-center justify-center`}
+      >
+        <Text style={tw`text-gray-500`}>Loading...</Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={tw`flex-1 bg-gray-50 p-4`}>

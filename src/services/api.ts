@@ -1,110 +1,115 @@
-import { apiClient, API_ENDPOINTS } from "./config";
-import { MOCK_USER, MOCK_OFFERS, MOCK_CARDS, MOCK_CAFE } from "../data/mock";
-import type {
-  User,
-  Card,
-  Offer,
-  Cafe,
-  CreateOfferRequest,
-  HealthResponse,
-} from "../types/Api";
-
-// Whether to use local mocks. Default true in dev to avoid depending on backend.
-const USE_MOCKS = typeof __DEV__ !== "undefined" ? __DEV__ : true;
-
-const sleep = (ms = 400) => new Promise((res) => setTimeout(res, ms));
+import type { User, Card, Offer, Cafe, CreateOfferRequest } from "../types/Api";
+import { supabaseCafesService } from "./supabase/cafes";
+import { supabaseCardsService } from "./supabase/cards";
+import { supabaseOffersService } from "./supabase/offers";
+import { supabaseUsersService } from "./supabase/users";
 
 /**
  * API Service Implementation
  * Following Clean Architecture - this is our Data Layer adapter
  *
- * This implements the Repository pattern, providing a clean interface
+ * Pattern: Facade
+ * This service provides a unified interface to Supabase data sources,
+ * hiding implementation details from the presentation layer.
+ *
+ * Repository Pattern:
+ * Each method acts as a repository method, providing a clean interface
  * to external data sources while hiding implementation details.
  * All methods include error handling and return sensible defaults.
  */
 export const apiService = {
-  // Get user data
+  /**
+   * Get user data from Supabase
+   */
   async getUser(): Promise<User> {
     try {
-      if (USE_MOCKS) {
-        await sleep();
-        return MOCK_USER;
+      const user = await supabaseUsersService.getUser();
+
+      if (user) {
+        return user;
       }
 
-      const response = await apiClient.get<User>(API_ENDPOINTS.user);
-      return response.data;
+      // Fallback if no user found
+      console.warn("No user found in Supabase, returning default");
+      return { username: "Guest", type: "customer" };
     } catch (error) {
       console.error("Failed to fetch user:", error);
-      // Return default user on error to maintain type safety
       return { username: "Guest", type: "customer" };
     }
   },
 
-  // Get loyalty cards
+  /**
+   * Get all loyalty cards from Supabase
+   */
   async getCards(): Promise<Card[]> {
     try {
-      if (USE_MOCKS) {
-        await sleep();
-        return MOCK_CARDS;
-      }
-
-      const response = await apiClient.get<Card[]>(API_ENDPOINTS.cards);
-      return response.data;
+      return await supabaseCardsService.getCards();
     } catch (error) {
       console.error("Failed to fetch cards:", error);
-      // Return empty array on error to maintain type safety
       return [];
     }
   },
 
-  // Get offers
+  /**
+   * Get all offers from Supabase
+   */
   async getOffers(): Promise<Offer[]> {
     try {
-      if (USE_MOCKS) {
-        await sleep();
-        return MOCK_OFFERS;
-      }
-
-      const response = await apiClient.get<Offer[]>(API_ENDPOINTS.offers);
-      return response.data;
+      return await supabaseOffersService.getOffers();
     } catch (error) {
       console.error("Failed to fetch offers:", error);
-      // Return empty array on error to maintain type safety
       return [];
     }
   },
 
-  // Get cafe info
+  /**
+   * Get cafe info from Supabase
+   */
   async getCafe(): Promise<Cafe> {
     try {
-      if (USE_MOCKS) {
-        await sleep();
-        return MOCK_CAFE;
+      const cafe = await supabaseCafesService.getCafe();
+
+      if (cafe) {
+        return cafe;
       }
 
-      const response = await apiClient.get<Cafe>(API_ENDPOINTS.cafe);
-      return response.data;
+      console.warn("No cafe found in Supabase, returning default");
+      return { username: "Default Cafe", type: "cafe" };
     } catch (error) {
       console.error("Failed to fetch cafe:", error);
-      // Return default cafe on error to maintain type safety
       return { username: "Default Cafe", type: "cafe" };
     }
   },
 
-  // Create new offer
+  /**
+   * Create a new offer in Supabase
+   */
   async createOffer(offer: CreateOfferRequest): Promise<Offer> {
-    const response = await apiClient.post<Offer>(API_ENDPOINTS.offers, offer);
-    return response.data;
+    try {
+      const created = await supabaseOffersService.createOffer(offer);
+
+      if (!created) {
+        throw new Error("Failed to create offer");
+      }
+
+      return created;
+    } catch (error) {
+      console.error("Failed to create offer:", error);
+      throw error;
+    }
   },
 
-  // Health check
-  async getHealth(): Promise<HealthResponse> {
-    const response = await apiClient.get<HealthResponse>(API_ENDPOINTS.health);
-    return response.data;
-  },
-
-  // Get user QR code URL (for images)
+  /**
+   * Get user QR code URL
+   * Returns a URL for a QR code image that represents the user's ID
+   * For now, uses a placeholder QR code generator
+   * TODO: Replace with actual user-specific QR code from Supabase
+   */
   getUserQrUrl(): string {
-    return `${apiClient.defaults.baseURL}${API_ENDPOINTS.userQr}`;
+    // Using quickchart.io as a free QR code generator
+    // In production, this should be a unique user ID or token
+    const userId = "user-stampro-123"; // TODO: Replace with actual user ID from auth
+    const qrData = encodeURIComponent(`stampro://user/${userId}`);
+    return `https://quickchart.io/qr?text=${qrData}&size=200`;
   },
 };

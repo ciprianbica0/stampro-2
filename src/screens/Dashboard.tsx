@@ -109,7 +109,7 @@ export default function Dashboard({ navigation }: DashboardProps) {
       <ScrollView contentContainerStyle={tw`p-4`}>
         {/* Backend health status */}
         <BackendStatusBanner />
-        
+
         {/* Hero loyalty card replaces the header + Stats */}
         <HeroLoyaltyCard
           username={user.username}
