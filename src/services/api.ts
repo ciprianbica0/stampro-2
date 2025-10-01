@@ -1,4 +1,5 @@
 import { apiClient, API_ENDPOINTS } from "./config";
+import { MOCK_USER, MOCK_OFFERS, MOCK_CARDS, MOCK_CAFE } from "../data/mock";
 import type {
   User,
   Card,
@@ -7,6 +8,11 @@ import type {
   CreateOfferRequest,
   HealthResponse,
 } from "../types/Api";
+
+// Whether to use local mocks. Default true in dev to avoid depending on backend.
+const USE_MOCKS = typeof __DEV__ !== "undefined" ? __DEV__ : true;
+
+const sleep = (ms = 400) => new Promise((res) => setTimeout(res, ms));
 
 /**
  * API Service Implementation
@@ -20,6 +26,11 @@ export const apiService = {
   // Get user data
   async getUser(): Promise<User> {
     try {
+      if (USE_MOCKS) {
+        await sleep();
+        return MOCK_USER;
+      }
+
       const response = await apiClient.get<User>(API_ENDPOINTS.user);
       return response.data;
     } catch (error) {
@@ -32,6 +43,11 @@ export const apiService = {
   // Get loyalty cards
   async getCards(): Promise<Card[]> {
     try {
+      if (USE_MOCKS) {
+        await sleep();
+        return MOCK_CARDS;
+      }
+
       const response = await apiClient.get<Card[]>(API_ENDPOINTS.cards);
       return response.data;
     } catch (error) {
@@ -44,6 +60,11 @@ export const apiService = {
   // Get offers
   async getOffers(): Promise<Offer[]> {
     try {
+      if (USE_MOCKS) {
+        await sleep();
+        return MOCK_OFFERS;
+      }
+
       const response = await apiClient.get<Offer[]>(API_ENDPOINTS.offers);
       return response.data;
     } catch (error) {
@@ -56,6 +77,11 @@ export const apiService = {
   // Get cafe info
   async getCafe(): Promise<Cafe> {
     try {
+      if (USE_MOCKS) {
+        await sleep();
+        return MOCK_CAFE;
+      }
+
       const response = await apiClient.get<Cafe>(API_ENDPOINTS.cafe);
       return response.data;
     } catch (error) {

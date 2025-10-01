@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import tw from "twrnc";
 
+import BackendStatusBanner from "../components/BackendStatusBanner";
 import HeroLoyaltyCard from "../components/HeroLoyaltyCard";
 import { ProgressBar } from "../components/ProgressBar";
 import { apiService } from "../services";
@@ -106,6 +107,9 @@ export default function Dashboard({ navigation }: DashboardProps) {
   return (
     <SafeAreaView style={tw`flex-1 bg-gray-50`}>
       <ScrollView contentContainerStyle={tw`p-4`}>
+        {/* Backend health status */}
+        <BackendStatusBanner />
+        
         {/* Hero loyalty card replaces the header + Stats */}
         <HeroLoyaltyCard
           username={user.username}
