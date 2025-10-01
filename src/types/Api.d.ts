@@ -1,41 +1,41 @@
-export interface User {
+export type User = {
   username: string;
   type: "customer" | "cafe";
-}
+};
 
-export interface Card {
+export type Card = {
   id: string;
   brand: string;
   progress: number;
   target: number;
   stamps: number;
   totalStamps: number;
-}
+};
 
-export interface Offer {
+export type Offer = {
   id: string;
   title: string;
   stamps: number;
   image?: string;
   subtitle?: string;
-}
+};
 
-export interface Cafe {
+export type Cafe = {
   username: string;
   type: string;
-}
+};
 
-export interface CreateOfferRequest {
+export type CreateOfferRequest = {
   title: string;
   stamps: number;
-}
+};
 
-export interface HealthResponse {
+export type HealthResponse = {
   status: string;
   service: string;
-}
+};
 
-export interface ApiError {
+export type ApiError = {
   response?: {
     data?: unknown;
     status?: number;
@@ -43,4 +43,4 @@ export interface ApiError {
   };
   message?: string;
   code?: string;
-}
+};
