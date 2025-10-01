@@ -32,18 +32,56 @@ npm install --legacy-peer-deps
 
 but that should be a fallback only.
 
-## Backend Setup
+## Backend Setup (Supabase)
 
-Install backend dependencies and start the Flask server:
+**Note:** The Flask backend is deprecated. Backend logic now lives in Supabase (SQL, RPC, and Edge Functions).
+
+### Install Supabase dependencies
 
 ```bash
-pip install flask flask-cors qrcode[pil]
-python backend.py
+npm i @supabase/supabase-js react-native-url-polyfill
+npx expo install @react-native-async-storage/async-storage
 ```
 
-The backend serves mock data and generates a QR code for the mock user at `/user/qr`.
+### Configure environment variables
 
-After install you can run the project with Expo:
+Add your Supabase credentials to `.env` in the project root:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=your-project-url.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+**Important:** Use only the public anon key, never the service role key.
+
+### Run the SQL setup
+
+Paste the following SQL into your Supabase SQL Editor to create the health check table:
+
+```sql
+-- Create the status_ping table
+CREATE TABLE public.status_ping (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  message TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Enable Row Level Security
+ALTER TABLE public.status_ping ENABLE ROW LEVEL SECURITY;
+
+-- Create a read-only policy for anonymous users
+CREATE POLICY "Allow anonymous read access"
+  ON public.status_ping
+  FOR SELECT
+  TO anon
+  USING (true);
+
+-- Seed with one row
+INSERT INTO public.status_ping (message)
+VALUES ('ok');
+```
+
+After installing dependencies you can run the project with Expo:
 
 ```bash
 npm start

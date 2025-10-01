@@ -29,6 +29,7 @@ export default {
       favicon: "./assets/stampro-logo-min-no-bg.png",
     },
     // Expose values to the running app via Constants.manifest.extra
+    // Note: EXPO_PUBLIC_* variables are automatically available in the app
     extra: {
       EXPO_APP_VERSION: process.env.EXPO_APP_VERSION,
     },

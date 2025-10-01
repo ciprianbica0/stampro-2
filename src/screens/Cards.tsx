@@ -9,7 +9,8 @@ import {
 import tw from "twrnc";
 
 import { ProgressBar } from "../components/ProgressBar";
-import { MOCK_CARDS } from "../data/mock";
+import { apiService } from "../services";
+import type { Card } from "../types/Api";
 
 interface CardsScreenProps {
   navigation: {
@@ -21,10 +22,25 @@ interface CardsScreenProps {
 }
 
 export default function CardsScreen({ navigation }: CardsScreenProps) {
+  const [cards, setCards] = React.useState<Card[]>([]);
+
+  React.useEffect(() => {
+    const loadCards = async (): Promise<void> => {
+      try {
+        const data = await apiService.getCards();
+        setCards(data);
+      } catch (error) {
+        console.error("Error loading cards:", error);
+      }
+    };
+
+    loadCards().catch(() => {});
+  }, []);
+
   return (
     <SafeAreaView style={tw`flex-1 bg-gray-50 p-4`}>
       <FlatList
-        data={MOCK_CARDS}
+        data={cards}
         keyExtractor={(c) => c.id}
         renderItem={({ item }) => (
           <TouchableOpacity
