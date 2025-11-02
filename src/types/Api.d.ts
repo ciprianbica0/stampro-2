@@ -10,6 +10,11 @@ export type Card = {
   target: number;
   stamps: number;
   totalStamps: number;
+  // Business branding fields
+  logo?: string; // URL to business logo
+  businessName?: string; // Full business name
+  location?: string; // Business location/address
+  brandColor?: string; // Primary brand color (hex)
 };
 
 export type Offer = {

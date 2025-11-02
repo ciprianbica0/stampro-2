@@ -5,10 +5,14 @@ import React from "react";
 
 import CardDetails from "../../screens/CardDetails";
 import Dashboard from "../../screens/Dashboard";
+import History from "../../screens/History";
 import OffersScreen from "../../screens/Offers";
 import ScanScreen from "../../screens/Scan";
 import SettingsScreen from "../../screens/Settings";
-import type { HomeStackParamList } from "../../types/navigation";
+import type {
+  HomeStackParamList,
+  SettingsStackParamList,
+} from "../../types/navigation";
 
 // Pattern: Tab + Stack
 // We embed a native stack (screens that push) inside a bottom tab navigator so
@@ -16,6 +20,7 @@ import type { HomeStackParamList } from "../../types/navigation";
 // separated from per-tab navigation (stack) — a common mobile navigation pattern.
 
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
+const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 const Tab = createBottomTabNavigator();
 
 function HomeStackNavigator() {
@@ -24,7 +29,17 @@ function HomeStackNavigator() {
       <HomeStack.Screen name="Dashboard" component={Dashboard} />
       <HomeStack.Screen name="CardDetails" component={CardDetails} />
       <HomeStack.Screen name="Scan" component={ScanScreen} />
+      <HomeStack.Screen name="History" component={History} />
     </HomeStack.Navigator>
+  );
+}
+
+function SettingsStackNavigator() {
+  return (
+    <SettingsStack.Navigator screenOptions={{ headerShown: false }}>
+      <SettingsStack.Screen name="SettingsMain" component={SettingsScreen} />
+      <SettingsStack.Screen name="History" component={History} />
+    </SettingsStack.Navigator>
   );
 }
 
@@ -49,7 +64,7 @@ export default function HomeTabs() {
       <Tab.Screen name="Home" component={HomeStackNavigator} />
       <Tab.Screen name="Offers" component={OffersScreen} />
       <Tab.Screen name="Scan" component={ScanScreen} />
-      <Tab.Screen name="Settings" component={SettingsScreen} />
+      <Tab.Screen name="Settings" component={SettingsStackNavigator} />
     </Tab.Navigator>
   );
 }

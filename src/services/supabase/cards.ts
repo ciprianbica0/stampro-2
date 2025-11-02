@@ -24,7 +24,9 @@ export const supabaseCardsService = {
     try {
       const { data, error } = await supabase
         .from(SUPABASE_TABLES.CARDS)
-        .select("id, brand, progress, target, stamps, total_stamps")
+        .select(
+          "id, brand, progress, target, stamps, total_stamps, logo, business_name, location, brand_color",
+        )
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -40,6 +42,10 @@ export const supabaseCardsService = {
         target: card.target,
         stamps: card.stamps,
         totalStamps: card.total_stamps,
+        logo: card.logo ?? undefined,
+        businessName: card.business_name ?? undefined,
+        location: card.location ?? undefined,
+        brandColor: card.brand_color ?? undefined,
       }));
     } catch (err) {
       console.error("Unexpected error fetching cards:", err);
@@ -58,7 +64,9 @@ export const supabaseCardsService = {
     try {
       const { data, error } = await supabase
         .from(SUPABASE_TABLES.CARDS)
-        .select("id, brand, progress, target, stamps, total_stamps")
+        .select(
+          "id, brand, progress, target, stamps, total_stamps, logo, business_name, location, brand_color",
+        )
         .eq("id", id)
         .single();
 
@@ -74,6 +82,10 @@ export const supabaseCardsService = {
         target: data.target,
         stamps: data.stamps,
         totalStamps: data.total_stamps,
+        logo: data.logo ?? undefined,
+        businessName: data.business_name ?? undefined,
+        location: data.location ?? undefined,
+        brandColor: data.brand_color ?? undefined,
       };
     } catch (err) {
       console.error("Unexpected error fetching card by ID:", err);
