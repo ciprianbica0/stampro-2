@@ -6,6 +6,7 @@ export default {
     name: "stampro",
     slug: "stampro",
     version: "1.0.0",
+    jsEngine: "hermes",
     orientation: "portrait",
     icon: "./assets/stampro-logo-min-no-bg.png",
     userInterfaceStyle: "light",
@@ -17,6 +18,7 @@ export default {
     },
     ios: {
       supportsTablet: true,
+      bundleIdentifier: "com.andreibica.stampro",
     },
     android: {
       adaptiveIcon: {
