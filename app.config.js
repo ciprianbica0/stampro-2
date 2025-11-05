@@ -19,8 +19,13 @@ export default {
     ios: {
       supportsTablet: true,
       bundleIdentifier: "com.andreibica.stampro",
+      infoPlist: {
+        NSCameraUsageDescription:
+          "This app uses your camera to scan QR codes for collecting stamps and redeeming rewards.",
+      },
     },
     android: {
+      package: "com.andreibica.stampro",
       adaptiveIcon: {
         foregroundImage: "./assets/stampro-logo-min-no-bg.png",
         backgroundColor: "#ffffff",

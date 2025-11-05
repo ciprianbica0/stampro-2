@@ -25,7 +25,12 @@ const Tab = createBottomTabNavigator();
 
 function HomeStackNavigator() {
   return (
-    <HomeStack.Navigator screenOptions={{ headerShown: false }}>
+    <HomeStack.Navigator
+      screenOptions={{
+        headerShown: false,
+        gestureEnabled: false,
+      }}
+    >
       <HomeStack.Screen name="Dashboard" component={Dashboard} />
       <HomeStack.Screen name="CardDetails" component={CardDetails} />
       <HomeStack.Screen name="Scan" component={ScanScreen} />
@@ -36,7 +41,12 @@ function HomeStackNavigator() {
 
 function SettingsStackNavigator() {
   return (
-    <SettingsStack.Navigator screenOptions={{ headerShown: false }}>
+    <SettingsStack.Navigator
+      screenOptions={{
+        headerShown: false,
+        gestureEnabled: false,
+      }}
+    >
       <SettingsStack.Screen name="SettingsMain" component={SettingsScreen} />
       <SettingsStack.Screen name="History" component={History} />
     </SettingsStack.Navigator>
