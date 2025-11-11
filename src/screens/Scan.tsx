@@ -96,30 +96,10 @@ export default function ScanScreen() {
     }
 
     return (
-      <SafeAreaView style={tw`flex-1 bg-black relative`}>
-        <CameraView
-          ref={cameraRef}
-          style={tw`flex-1`}
-          onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
-          barcodeScannerSettings={{
-            barcodeTypes: ["qr"],
-          }}
-        />
-
-        {/* Overlay with scanning frame */}
-        <View style={tw`absolute inset-0 flex items-center justify-center`}>
-          <View
-            style={tw`w-64 h-64 border-4 border-yellow-400 rounded-3xl bg-transparent`}
-          />
-        </View>
-
-        {/* Scanner guides */}
-        <View style={tw`absolute top-0 left-0 right-0 bg-black/50 h-20`} />
-        <View style={tw`absolute bottom-0 left-0 right-0 bg-black/50 h-32`} />
-
+      <SafeAreaView style={tw`flex-1 bg-black`}>
         {/* Header with title and close button */}
         <View
-          style={tw`absolute top-0 left-0 right-0 flex-row items-center justify-between px-4 pt-2`}
+          style={tw`flex-row items-center justify-between px-4 py-2 bg-black/50`}
         >
           <Text style={tw`text-white text-lg font-semibold`}>Scan QR Code</Text>
           <TouchableOpacity
@@ -133,14 +113,36 @@ export default function ScanScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Bottom instruction */}
-        <View style={tw`absolute bottom-0 left-0 right-0 px-4 pb-6`}>
-          <View
-            style={tw`bg-white/10 backdrop-blur px-4 py-3 rounded-xl items-center`}
-          >
-            <Text style={tw`text-white text-sm font-medium`}>
-              Position QR code within frame
-            </Text>
+        <View style={tw`flex-1 relative`}>
+          <CameraView
+            ref={cameraRef}
+            style={tw`flex-1`}
+            onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
+            barcodeScannerSettings={{
+              barcodeTypes: ["qr"],
+            }}
+          />
+
+          {/* Overlay with scanning frame */}
+          <View style={tw`absolute inset-0 flex items-center justify-center`}>
+            <View
+              style={tw`w-64 h-64 border-4 border-yellow-400 rounded-3xl bg-transparent`}
+            />
+          </View>
+
+          {/* Scanner guides */}
+          <View style={tw`absolute top-0 left-0 right-0 bg-black/50 h-20`} />
+          <View style={tw`absolute bottom-0 left-0 right-0 bg-black/50 h-32`} />
+
+          {/* Bottom instruction */}
+          <View style={tw`absolute bottom-0 left-0 right-0 px-4 pb-6`}>
+            <View
+              style={tw`bg-white/10 backdrop-blur px-4 py-3 rounded-xl items-center`}
+            >
+              <Text style={tw`text-white text-sm font-medium`}>
+                Position QR code within frame
+              </Text>
+            </View>
           </View>
         </View>
       </SafeAreaView>
