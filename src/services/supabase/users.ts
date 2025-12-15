@@ -24,7 +24,7 @@ export const supabaseUsersService = {
     try {
       const { data, error } = await supabase
         .from(SUPABASE_TABLES.USERS)
-        .select("username, type")
+        .select("id, username, type")
         .limit(1)
         .single();
 
@@ -51,7 +51,7 @@ export const supabaseUsersService = {
     try {
       const { data, error } = await supabase
         .from(SUPABASE_TABLES.USERS)
-        .select("username, type")
+        .select("id, username, type")
         .eq("id", id)
         .single();
 

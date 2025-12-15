@@ -112,4 +112,67 @@ export const apiService = {
     const qrData = encodeURIComponent(`stampro://user/${userId}`);
     return `https://quickchart.io/qr?text=${qrData}&size=200`;
   },
+
+  /**
+   * Process a stamp scan from cafe
+   * Simplified version for MVP - adds a stamp to the first card
+   */
+  async processScan(_customerId: string): Promise<{
+    success: boolean;
+    message: string;
+    card?: Card;
+    rewardUnlocked?: boolean;
+  }> {
+    try {
+      // For MVP: Get the first card and add a stamp to it
+      // In production: Get or create card for specific customer and cafe
+      const cards = await supabaseCardsService.getCards();
+
+      if (cards.length === 0) {
+        return {
+          success: false,
+          message: "No cards found. Create a loyalty card first.",
+        };
+      }
+
+      const card = cards[0];
+      const updatedCard = await supabaseCardsService.addStampToCard(card.id);
+
+      if (!updatedCard) {
+        return {
+          success: false,
+          message: "Failed to add stamp. Please try again.",
+        };
+      }
+
+      const rewardUnlocked = updatedCard.stamps >= updatedCard.totalStamps;
+
+      return {
+        success: true,
+        message: rewardUnlocked
+          ? "🎉 Reward unlocked!"
+          : `Stamp added! ${updatedCard.stamps}/${updatedCard.totalStamps}`,
+        card: updatedCard,
+        rewardUnlocked,
+      };
+    } catch (error) {
+      console.error("Failed to process scan:", error);
+      return {
+        success: false,
+        message: "Failed to add stamp. Please try again.",
+      };
+    }
+  },
+
+  /**
+   * Get user by ID
+   */
+  async getUserById(userId: string): Promise<User | null> {
+    try {
+      return await supabaseUsersService.getUserById(userId);
+    } catch (error) {
+      console.error("Failed to fetch user by ID:", error);
+      return null;
+    }
+  },
 };

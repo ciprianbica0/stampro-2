@@ -123,7 +123,9 @@ export const supabaseCardsService = {
         .from(SUPABASE_TABLES.CARDS)
         .update({ stamps, progress, updated_at: new Date().toISOString() })
         .eq("id", id)
-        .select("id, brand, progress, target, stamps, total_stamps")
+        .select(
+          "id, brand, progress, target, stamps, total_stamps, logo, business_name, location, brand_color",
+        )
         .single();
 
       if (error) {
@@ -138,9 +140,40 @@ export const supabaseCardsService = {
         target: data.target,
         stamps: data.stamps,
         totalStamps: data.total_stamps,
+        logo: data.logo ?? undefined,
+        businessName: data.business_name ?? undefined,
+        location: data.location ?? undefined,
+        brandColor: data.brand_color ?? undefined,
       };
     } catch (err) {
       console.error("Unexpected error updating card:", err);
+      return null;
+    }
+  },
+
+  /**
+   * Add a stamp to a card
+   *
+   * @param cardId - UUID of the card
+   * @returns Updated card or null on error
+   * @throws Never throws - returns null on error
+   */
+  async addStampToCard(cardId: string): Promise<Card | null> {
+    try {
+      // Get current card
+      const card = await this.getCardById(cardId);
+      if (!card) {
+        console.error("Card not found for adding stamp");
+        return null;
+      }
+
+      // Increment stamps (don't exceed total)
+      const newStamps = Math.min(card.stamps + 1, card.totalStamps);
+
+      // Update card with new stamp count
+      return await this.updateCardStamps(cardId, newStamps);
+    } catch (err) {
+      console.error("Unexpected error adding stamp to card:", err);
       return null;
     }
   },

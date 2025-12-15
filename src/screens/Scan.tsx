@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
   SafeAreaView,
   View,
@@ -9,14 +9,38 @@ import {
   Alert,
   Linking,
   Platform,
+  ScrollView,
 } from "react-native";
 import tw from "twrnc";
+
+import { CafeScanner } from "../components/CafeScanner";
+import { CustomerQR } from "../components/CustomerQR";
+import { apiService } from "../services";
+import type { User } from "../types/Api";
 
 export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
   const cameraRef = useRef<CameraView>(null);
+
+  // Load user on mount
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const userData = await apiService.getUser();
+        setUser(userData);
+      } catch (error) {
+        console.error("Error loading user:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadUser().catch(console.error);
+  }, []);
 
   const requestCameraPermission = async () => {
     const result = await requestPermission();
@@ -72,6 +96,87 @@ export default function ScanScreen() {
     }
   };
 
+  // Handle cafe scanning customer QR
+  const handleCafeScanSuccess = async (customerId: string) => {
+    try {
+      // Validate customer exists
+      const customer = await apiService.getUserById(customerId);
+
+      if (!customer) {
+        Alert.alert("Error", "Customer not found.", [
+          {
+            text: "OK",
+            onPress: () => {
+              setIsCameraOpen(false);
+              setScanned(false);
+            },
+          },
+        ]);
+        return;
+      }
+
+      // Process the stamp
+      const result = await apiService.processScan(customerId);
+
+      if (result.success) {
+        Alert.alert(
+          result.rewardUnlocked ? "🎉 Reward Unlocked!" : "✓ Stamp Added",
+          result.message,
+          [
+            {
+              text: "Scan Another",
+              onPress: () => {
+                setScanned(false);
+              },
+            },
+            {
+              text: "Done",
+              onPress: () => {
+                setIsCameraOpen(false);
+                setScanned(false);
+              },
+            },
+          ],
+        );
+      } else {
+        Alert.alert("Error", result.message, [
+          {
+            text: "OK",
+            onPress: () => {
+              setIsCameraOpen(false);
+              setScanned(false);
+            },
+          },
+        ]);
+      }
+    } catch (error) {
+      console.error("Error processing scan:", error);
+      Alert.alert("Error", "Failed to process scan. Please try again.", [
+        {
+          text: "OK",
+          onPress: () => {
+            setIsCameraOpen(false);
+            setScanned(false);
+          },
+        },
+      ]);
+    }
+  };
+
+  // Cafe scanner view
+  if (user?.type === "cafe" && isCameraOpen) {
+    return (
+      <CafeScanner
+        onScanSuccess={handleCafeScanSuccess}
+        onClose={() => {
+          setIsCameraOpen(false);
+          setScanned(false);
+        }}
+      />
+    );
+  }
+
+  // Old camera view (fallback/unused)
   if (isCameraOpen) {
     if (!permission?.granted) {
       return (
@@ -149,17 +254,60 @@ export default function ScanScreen() {
     );
   }
 
-  // Default screen when camera is closed
+  // Loading state
+  if (loading) {
+    return (
+      <SafeAreaView style={tw`flex-1 items-center justify-center bg-gray-50`}>
+        <Text style={tw`text-gray-500`}>Loading...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  // Customer view - show QR code
+  if (user?.type === "customer") {
+    return (
+      <SafeAreaView style={tw`flex-1 bg-gray-50`}>
+        <ScrollView
+          contentContainerStyle={tw`p-4 items-center justify-center flex-1`}
+        >
+          <View style={tw`mb-6 items-center`}>
+            <Text style={tw`text-2xl font-bold text-gray-900 mb-2`}>
+              Your Loyalty QR Code
+            </Text>
+            <Text style={tw`text-sm text-gray-600 text-center px-4`}>
+              Show this QR code to cafe staff to collect stamps
+            </Text>
+          </View>
+
+          {user.id ? (
+            <CustomerQR userId={user.id} userName={user.username} />
+          ) : (
+            <View style={tw`bg-white p-6 rounded-3xl items-center shadow`}>
+              <Ionicons name="alert-circle" size={48} color="#ef4444" />
+              <Text style={tw`text-lg font-semibold mt-3`}>
+                User ID Not Found
+              </Text>
+              <Text style={tw`text-sm text-gray-500 mt-2 text-center`}>
+                Unable to generate QR code. Please try again later.
+              </Text>
+            </View>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // Cafe view - default screen with scan button
   return (
     <SafeAreaView style={tw`flex-1 items-center justify-center bg-gray-50`}>
       <View style={tw`bg-white p-6 rounded-3xl items-center shadow`}>
-        <Ionicons name="camera-outline" size={48} color="#4f46e5" />
-        <Text style={tw`text-lg font-semibold mt-3`}>Scan QR Code</Text>
+        <Ionicons name="camera-outline" size={48} color="#10b981" />
+        <Text style={tw`text-lg font-semibold mt-3`}>Scan Customer QR</Text>
         <Text style={tw`text-sm text-gray-500 mt-2 text-center px-4`}>
-          Scan a QR code to collect stamps or claim rewards
+          Scan a customer's QR code to add stamps to their loyalty card
         </Text>
         <TouchableOpacity
-          style={tw`mt-6 px-6 py-3 bg-indigo-600 rounded-xl flex-row items-center`}
+          style={tw`mt-6 px-6 py-3 bg-emerald-600 rounded-xl flex-row items-center`}
           onPress={() => {
             requestCameraPermission().catch(console.error);
           }}
