@@ -22,15 +22,29 @@ export const supabaseUsersService = {
    */
   async getUser(): Promise<User | null> {
     try {
+      // 1. Get the authenticated user from Supabase Auth
+      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
+
+      if (authError || !authUser) {
+        // Not logged in or error
+        return null;
+      }
+
+      // 2. Fetch the user profile from our valid public.users table
       const { data, error } = await supabase
         .from(SUPABASE_TABLES.USERS)
         .select("id, username, type")
-        .limit(1)
+        .eq("id", authUser.id)
         .single();
 
       if (error) {
-        console.error("Supabase error fetching user:", error);
-        return null;
+        console.error("Supabase error fetching user profile:", error);
+        // Fallback: If auth exists but profile doesn't (rare race condition), return basic info
+        return {
+          id: authUser.id,
+          username: authUser.user_metadata?.full_name || authUser.email || "User",
+          type: "customer"
+        } as User;
       }
 
       return data as User;

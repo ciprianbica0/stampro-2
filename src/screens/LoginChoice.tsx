@@ -118,7 +118,10 @@ export default function LoginChoiceScreen({
                 tw`w-full py-4 px-2 rounded-[10px] items-center`,
                 { backgroundColor: "#8D6E63" },
               ]}
-              onPress={() => navigation.navigate("HomeTabs")}
+              onPress={() => {
+                // @ts-ignore - We need to add AuthScreen to type definitions later
+                navigation.navigate("AuthScreen");
+              }}
             >
               <Text style={tw`text-white text-sm font-bold text-center leading-tight`}>
                 Continue as{"\n"}Customer

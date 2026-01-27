@@ -5,6 +5,7 @@ export default {
   expo: {
     name: "stampro",
     slug: "stampro",
+    scheme: "stampro",
     version: "1.0.0",
     jsEngine: "hermes",
     orientation: "portrait",

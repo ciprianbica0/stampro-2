@@ -5,6 +5,7 @@ import React from "react";
 import CafeNavigator from "./CafeNavigator";
 import HomeStackScreen from "./home/HomeStackScreen";
 import LoginChoiceScreen from "../screens/LoginChoice";
+import AuthScreen from "../screens/AuthScreen";
 
 const RootStack = createNativeStackNavigator();
 
@@ -13,6 +14,7 @@ export default function RootNavigator() {
     <NavigationContainer>
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
         <RootStack.Screen name="LoginChoice" component={LoginChoiceScreen} />
+        <RootStack.Screen name="AuthScreen" component={AuthScreen} />
         <RootStack.Screen name="HomeTabs" component={HomeStackScreen} />
         <RootStack.Screen name="CafeTabs" component={CafeNavigator} />
       </RootStack.Navigator>

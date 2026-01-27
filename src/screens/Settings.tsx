@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import tw from "twrnc";
 
+import { supabase } from "../lib/supabase";
 import { apiService } from "../services";
 import { User } from "../types/Api";
 
@@ -41,12 +42,26 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     loadUser();
   }, []);
 
-  const handlePress = (action: string) => {
+  const handlePress = async (action: string) => {
     if (action === "logout" && navigation) {
-      navigation.navigate("LoginChoice" as never);
+      try {
+        await supabase.auth.signOut();
+        // Reset navigation to LoginChoice to clear history
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'LoginChoice' as never }],
+        });
+      } catch (error) {
+        console.error("Logout failed:", error);
+        alert("Failed to log out");
+      }
     }
     if (action === "switch" && navigation) {
-      navigation.navigate("LoginChoice" as never);
+      // Similar to logout for now
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'LoginChoice' as never }],
+      });
     }
     // Handle other actions
   };
