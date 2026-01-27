@@ -1,3 +1,4 @@
+import { FontAwesome5 } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React from "react";
 import {
@@ -5,192 +6,134 @@ import {
   ScrollView,
   View,
   Text,
-  Image,
   TouchableOpacity,
 } from "react-native";
 import tw from "twrnc";
 
-import { ProgressBar } from "../components/ProgressBar";
-import { supabaseCardsService } from "../services";
-import type { Card } from "../types/Api";
 import { HomeStackParamList } from "../types/navigation";
+
+// Mock Data for Transactions
+const TRANSACTIONS = [
+  {
+    id: "1",
+    date: "Oct 26, 2023",
+    cafe: "Cafe Lux",
+    item: "Large Latte",
+    points: 50,
+    icon: "coffee",
+  },
+  {
+    id: "2",
+    date: "Oct 24, 2023",
+    cafe: "Daily Grind",
+    item: "Blueberry Muffin",
+    points: 30,
+    icon: "cookie-bite",
+  },
+  {
+    id: "3",
+    date: "Oct 20, 2023",
+    cafe: "Espresso Express",
+    item: "Cappuccino",
+    points: 40,
+    icon: "mug-hot",
+  },
+];
 
 type HistoryProps = NativeStackScreenProps<HomeStackParamList, "History">;
 
 export default function History({ navigation }: HistoryProps) {
-  const [completedCards, setCompletedCards] = React.useState<Card[]>([]);
-  const [loading, setLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    const loadCompletedCards = async (): Promise<void> => {
-      try {
-        const allCards = await supabaseCardsService.getCards();
-        // Filter for completed cards (100% progress or stamps === totalStamps)
-        const completed = allCards.filter(
-          (card) => card.progress >= 100 || card.stamps >= card.totalStamps,
-        );
-        setCompletedCards(completed);
-      } catch (error) {
-        console.error("Error loading completed cards:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadCompletedCards().catch(() => {});
-  }, []);
-
-  if (loading) {
-    return (
-      <SafeAreaView
-        style={tw`flex-1 bg-gray-50 p-4 items-center justify-center`}
-      >
-        <Text style={tw`text-gray-500`}>Loading history...</Text>
-      </SafeAreaView>
-    );
-  }
-
-  if (completedCards.length === 0) {
-    return (
-      <SafeAreaView style={tw`flex-1 bg-gray-50`}>
-        <ScrollView contentContainerStyle={tw`p-4`}>
-          <Text style={tw`text-2xl font-bold text-gray-900 mb-2`}>
-            Rewards History
-          </Text>
-          <Text style={tw`text-sm text-gray-500 mb-6`}>
-            Your completed loyalty cards
-          </Text>
-
-          <View style={tw`items-center justify-center py-16`}>
-            <Text style={tw`text-6xl mb-4`}>🎁</Text>
-            <Text style={tw`text-lg font-semibold text-gray-900 mb-2`}>
-              No Completed Rewards Yet
-            </Text>
-            <Text style={tw`text-sm text-gray-500 text-center px-8`}>
-              Keep collecting stamps! Completed cards will appear here.
-            </Text>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [points, setPoints] = React.useState(250);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [goal, setGoal] = React.useState(500);
 
   return (
-    <SafeAreaView style={tw`flex-1 bg-gray-50`}>
+    <SafeAreaView style={tw`flex-1 bg-[#FDF8F2]`}>
+      <View style={tw`p-4 flex-row justify-between items-center`}>
+        <TouchableOpacity
+          onPress={() => {
+            navigation.goBack();
+          }}
+        >
+          <FontAwesome5 name="chevron-left" size={20} color="#3E2723" />
+        </TouchableOpacity>
+        <Text style={tw`text-lg font-bold text-[#3E2723]`}>
+          Customer Activity
+        </Text>
+        <TouchableOpacity>
+          <FontAwesome5 name="filter" size={20} color="#8D6E63" />
+        </TouchableOpacity>
+      </View>
+
       <ScrollView contentContainerStyle={tw`p-4`}>
-        <Text style={tw`text-2xl font-bold text-gray-900 mb-2`}>
-          Rewards History
-        </Text>
-        <Text style={tw`text-sm text-gray-500 mb-6`}>
-          {completedCards.length} completed reward
-          {completedCards.length !== 1 ? "s" : ""}
-        </Text>
+        {/* Loyalty Progress Card */}
+        <View
+          style={tw`bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-8`}
+        >
+          <Text style={tw`text-center text-lg font-bold text-[#3E2723] mb-4`}>
+            Loyalty Progress: Gold Member
+          </Text>
 
-        {completedCards.map((card) => {
-          const businessName = card.businessName ?? card.brand;
-          const brandColor = card.brandColor ?? "#4f46e5";
-
-          return (
-            <TouchableOpacity
-              key={card.id}
-              onPress={() => {
-                navigation.navigate("CardDetails", { cardId: card.id });
-              }}
-              style={tw`mb-4 bg-white rounded-3xl shadow-lg overflow-hidden`}
+          <View style={tw`flex-row items-center justify-center mb-4 gap-6`}>
+            {/* Circular Progress Placeholder */}
+            <View
+              style={tw`w-24 h-24 rounded-full border-8 border-[#A1887F] items-center justify-center`}
             >
-              {/* Completed Badge Ribbon */}
-              <View style={tw`relative`}>
-                <View
-                  style={[tw`h-2 w-full`, { backgroundColor: brandColor }]}
-                />
-                <View
-                  style={tw`absolute top-0 right-0 bg-green-500 px-3 py-1 rounded-bl-xl`}
-                >
-                  <Text style={tw`text-xs font-bold text-white`}>
-                    ✓ COMPLETED
-                  </Text>
-                </View>
-              </View>
+              <FontAwesome5 name="coffee" size={32} color="#8D6E63" />
+            </View>
 
-              <View style={tw`p-4`}>
-                {/* Business Identity */}
-                <View style={tw`flex-row items-center mb-4`}>
-                  {/* Logo/Avatar */}
-                  <View
-                    style={[
-                      tw`w-16 h-16 rounded-2xl items-center justify-center mr-4 shadow`,
-                      { backgroundColor: card.logo ? "#f9fafb" : brandColor },
-                    ]}
-                  >
-                    {card.logo ? (
-                      <Image
-                        source={{ uri: card.logo }}
-                        style={tw`w-full h-full rounded-2xl`}
-                        resizeMode="cover"
-                      />
-                    ) : (
-                      <Text style={tw`text-2xl font-bold text-white`}>
-                        {businessName.substring(0, 1).toUpperCase()}
-                      </Text>
-                    )}
-                  </View>
+            <View>
+              <Text style={tw`text-2xl font-bold text-[#3E2723]`}>
+                {points} / {goal} Points
+              </Text>
+              <Text style={tw`text-[#5D4037]`}>5 Stamps to Free Drink</Text>
+            </View>
+          </View>
 
-                  {/* Business Info */}
-                  <View style={tw`flex-1`}>
-                    <Text
-                      style={tw`text-lg font-bold text-gray-900 mb-0.5`}
-                      numberOfLines={1}
-                    >
-                      {businessName}
-                    </Text>
-                    {card.location ? (
-                      <Text style={tw`text-xs text-gray-500`} numberOfLines={1}>
-                        📍 {card.location}
-                      </Text>
-                    ) : null}
-                    <View
-                      style={tw`bg-green-50 px-2 py-1 rounded-full mt-1 self-start`}
-                    >
-                      <Text style={tw`text-xs font-semibold text-green-700`}>
-                        🎉 Reward Unlocked!
-                      </Text>
-                    </View>
-                  </View>
-                </View>
+          <Text style={tw`text-center text-gray-500 text-sm`}>
+            Next reward: 10% off pastry.
+          </Text>
+        </View>
 
-                {/* Progress - All Stamps Filled */}
-                <View style={tw`mb-3`}>
-                  <View style={tw`flex-row items-center justify-between mb-2`}>
-                    <Text style={tw`text-sm font-medium text-gray-700`}>
-                      {card.stamps} of {card.totalStamps} stamps
-                    </Text>
-                    <Text style={tw`text-sm font-semibold text-green-600`}>
-                      100%
-                    </Text>
-                  </View>
-                  <ProgressBar percent={100} />
-                </View>
+        {/* Recent Transactions */}
+        <Text style={tw`text-xl font-bold text-[#3E2723] mb-4`}>
+          Recent Transactions
+        </Text>
 
-                {/* All Stars Filled */}
+        <View style={tw`bg-white rounded-3xl p-4 shadow-sm`}>
+          {TRANSACTIONS.map((tx, index) => (
+            <View key={tx.id}>
+              {/* Date Header (simplified: only show if different or just show inside item for now to match design approx) */}
+              {(index === 0 || TRANSACTIONS[index - 1].date !== tx.date) && (
+                <Text style={tw`text-gray-500 text-sm font-medium mb-3 mt-2`}>
+                  {tx.date}
+                </Text>
+              )}
+
+              <View style={tw`flex-row items-center justify-between mb-4`}>
                 <View style={tw`flex-row items-center`}>
-                  {Array.from(
-                    { length: Math.min(card.totalStamps, 8) },
-                    (_, i) => (
-                      <Text key={i} style={tw`text-yellow-500 text-lg mr-1`}>
-                        ★
-                      </Text>
-                    ),
-                  )}
-                  {card.totalStamps > 8 ? (
-                    <Text style={tw`text-xs text-gray-400 ml-1`}>
-                      +{card.totalStamps - 8}
+                  <View style={tw`bg-[#FDF8F2] p-3 rounded-full mr-4`}>
+                    <FontAwesome5 name={tx.icon} size={20} color="#8D6E63" />
+                  </View>
+                  <View>
+                    <Text style={tw`text-[#3E2723] font-bold text-base`}>
+                      {tx.cafe}
                     </Text>
-                  ) : null}
+                    <Text style={tw`text-gray-500 text-sm`}>{tx.item}</Text>
+                  </View>
                 </View>
+                <Text style={tw`text-[#3E2723] font-bold text-base`}>
+                  +{tx.points} Points
+                </Text>
               </View>
-            </TouchableOpacity>
-          );
-        })}
+
+              {index < TRANSACTIONS.length - 1 && (
+                <View style={tw`h-[1px] bg-gray-100 mb-4`} />
+              )}
+            </View>
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

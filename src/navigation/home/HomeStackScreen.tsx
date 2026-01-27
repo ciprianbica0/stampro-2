@@ -60,6 +60,7 @@ export default function HomeTabs() {
         headerShown: false,
         tabBarIcon: ({ color, size }) => {
           let name: keyof typeof Ionicons.glyphMap = "home-outline";
+          if (route.name === "Dashboard") name = "home-outline";
           if (route.name === "Offers") name = "storefront-outline";
           if (route.name === "Settings") name = "settings-outline";
           if (route.name === "Scan") name = "camera-outline";
@@ -71,7 +72,7 @@ export default function HomeTabs() {
         tabBarLabelStyle: { fontSize: 12 },
       })}
     >
-      <Tab.Screen name="Home" component={HomeStackNavigator} />
+      <Tab.Screen name="Dashboard" component={HomeStackNavigator} />
       <Tab.Screen name="Offers" component={OffersScreen} />
       <Tab.Screen name="Scan" component={ScanScreen} />
       <Tab.Screen name="Settings" component={SettingsStackNavigator} />

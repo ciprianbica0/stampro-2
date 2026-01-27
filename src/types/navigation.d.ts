@@ -1,6 +1,6 @@
 export type RootTabParamList = {
-  HomeStack: undefined;
-  Cards: undefined;
+  Dashboard: undefined;
+  Offers: undefined;
   Scan: undefined;
   Settings: undefined;
 };
@@ -10,6 +10,8 @@ export type HomeStackParamList = {
   CardDetails: { cardId: string } | undefined;
   Scan: undefined;
   History: undefined;
+  Settings: undefined;
+  Offers: undefined;
 };
 
 export type SettingsStackParamList = {

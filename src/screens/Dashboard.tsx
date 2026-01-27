@@ -1,3 +1,4 @@
+import { FontAwesome5 } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React from "react";
 import {
@@ -5,223 +6,132 @@ import {
   ScrollView,
   View,
   Text,
-  FlatList,
-  Image,
   TouchableOpacity,
+  Dimensions,
 } from "react-native";
 import tw from "twrnc";
 
-import BackendStatusBanner from "../components/BackendStatusBanner";
-import HeroLoyaltyCard from "../components/HeroLoyaltyCard";
-import { ProgressBar } from "../components/ProgressBar";
+import LoyaltyCard from "../components/LoyaltyCard";
 import { apiService } from "../services";
-import type { Card, Offer, User } from "../types/Api";
+import type { Card } from "../types/Api";
 import { HomeStackParamList } from "../types/navigation";
 
 type DashboardProps = NativeStackScreenProps<HomeStackParamList, "Dashboard">;
 
 export default function Dashboard({ navigation }: DashboardProps) {
   const [cards, setCards] = React.useState<Card[]>([]);
-  const [offers, setOffers] = React.useState<Offer[]>([]);
-  const [user, setUser] = React.useState<User>({
-    username: "",
-    type: "customer",
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [user, setUser] = React.useState<{ username: string; id?: string }>({
+    username: "Guest",
   });
-  const streak = 6; // mock
+
+  // Design assumes one primary card for the circular view.
+  // We'll use the first active card or a dummy if none.
+  const activeCard = cards.length > 0 ? cards[0] : null;
 
   React.useEffect(() => {
-    const loadData = async (): Promise<void> => {
+    const loadData = async () => {
       try {
-        // Load data with proper error handling and type safety
-        const cardsData = await apiService.getCards();
-        const offersData = await apiService.getOffers();
-        const userData = await apiService.getUser();
-
+        const [cardsData, userData] = await Promise.all([
+          apiService.getCards(),
+          apiService.getUser(),
+        ]);
         setCards(cardsData);
-        setOffers(offersData);
         setUser(userData);
       } catch (error) {
-        console.error("Error loading dashboard data:", error);
-        // Set default values on error
-        setCards([]);
-        setOffers([]);
-        setUser({ username: "Guest", type: "customer" });
+        console.error("Dashboard data load error:", error);
       }
     };
-
-    loadData().catch(() => {});
+    loadData();
   }, []);
 
-  const activeCards = cards.filter((c) => c.progress > 0).length;
-  const bestProgress =
-    cards.length > 0 ? Math.max(...cards.map((c) => c.progress)) : 0;
-
-  const renderOffer = ({ item }: { item: Offer }) => (
-    <View style={tw`w-56 mr-3 bg-white rounded-2xl overflow-hidden shadow`}>
-      <Image source={{ uri: item.image ?? "" }} style={tw`h-28 w-full`} />
-      <View style={tw`p-3`}>
-        <Text style={tw`font-semibold text-gray-800`}>{item.title}</Text>
-        <Text style={tw`text-xs text-gray-500 mt-1`}>
-          {item.subtitle ?? ""}
-        </Text>
-      </View>
-    </View>
-  );
-
-  /**
-   * Renders a single loyalty card with prominent business branding
-   * Design Pattern: Component composition with visual hierarchy
-   * - Logo/Avatar takes visual priority (left side)
-   * - Business name is primary text element
-   * - Location provides context
-   * - Progress visualization is secondary but clear
-   */
-  const renderCard = ({ item }: { item: Card }) => {
-    const nearGoal = item.progress >= 90;
-    const businessName = item.businessName ?? item.brand;
-    const brandColor = item.brandColor ?? "#4f46e5"; // Default indigo
-
-    return (
-      <TouchableOpacity
-        onPress={() => {
-          navigation.navigate("CardDetails", { cardId: item.id });
-        }}
-        style={tw`mb-4 bg-white rounded-3xl shadow-lg overflow-hidden`}
-      >
-        {/* Business Branding Header with colored accent */}
-        <View style={[tw`h-2 w-full`, { backgroundColor: brandColor }]} />
-
-        <View style={tw`p-4`}>
-          {/* Business Identity Section */}
-          <View style={tw`flex-row items-center mb-4`}>
-            {/* Business Logo/Avatar - Most prominent visual element */}
-            <View
-              style={[
-                tw`w-16 h-16 rounded-2xl items-center justify-center mr-4 shadow`,
-                { backgroundColor: item.logo ? "#f9fafb" : brandColor },
-              ]}
-            >
-              {item.logo ? (
-                <Image
-                  source={{ uri: item.logo }}
-                  style={tw`w-full h-full rounded-2xl`}
-                  resizeMode="cover"
-                />
-              ) : (
-                <Text style={tw`text-2xl font-bold text-white`}>
-                  {businessName.substring(0, 1).toUpperCase()}
-                </Text>
-              )}
-            </View>
-
-            {/* Business Info */}
-            <View style={tw`flex-1`}>
-              <View style={tw`flex-row items-start justify-between`}>
-                <View style={tw`flex-1 mr-2`}>
-                  <Text
-                    style={tw`text-lg font-bold text-gray-900 mb-0.5`}
-                    numberOfLines={1}
-                  >
-                    {businessName}
-                  </Text>
-                  {item.location ? (
-                    <Text style={tw`text-xs text-gray-500`} numberOfLines={1}>
-                      📍 {item.location}
-                    </Text>
-                  ) : null}
-                </View>
-
-                {nearGoal ? (
-                  <View style={tw`bg-yellow-100 px-2.5 py-1 rounded-full`}>
-                    <Text style={tw`text-xs font-semibold text-yellow-800`}>
-                      🎯 Almost!
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            </View>
-          </View>
-
-          {/* Stamp Collection Visualization */}
-          <View style={tw`mb-3`}>
-            <View style={tw`flex-row items-center justify-between mb-2`}>
-              <Text style={tw`text-sm font-medium text-gray-700`}>
-                {item.stamps} of {item.totalStamps} stamps
-              </Text>
-              <Text style={tw`text-sm font-semibold text-gray-900`}>
-                {item.progress}%
-              </Text>
-            </View>
-            <ProgressBar percent={item.progress} />
-          </View>
-
-          {/* Stamp Icons Preview */}
-          <View style={tw`flex-row items-center`}>
-            {Array.from({ length: Math.min(item.totalStamps, 8) }, (_, i) => (
-              <Text
-                key={i}
-                style={tw`${i < item.stamps ? "text-yellow-500" : "text-gray-300"} text-lg mr-1`}
-              >
-                {i < item.stamps ? "★" : "☆"}
-              </Text>
-            ))}
-            {item.totalStamps > 8 ? (
-              <Text style={tw`text-xs text-gray-400 ml-1`}>
-                +{item.totalStamps - 8}
-              </Text>
-            ) : null}
-          </View>
-        </View>
-      </TouchableOpacity>
-    );
-  };
-
-  const [flipped, setFlipped] = React.useState(false);
-
   return (
-    <SafeAreaView style={tw`flex-1 bg-gray-50`}>
-      <ScrollView contentContainerStyle={tw`p-4`}>
-        {/* Backend health status */}
-        <BackendStatusBanner />
+    <SafeAreaView style={tw`flex-1 bg-[#FDF8F2]`}>
+      <ScrollView contentContainerStyle={tw`p-6 pb-20 items-center`}>
+        {/* Header */}
+        <View style={tw`flex-row w-full justify-between items-center mb-6`}>
+          <View style={tw`w-8`} />
+          <Text style={tw`text-xl font-bold text-[#3E2723]`}>Customer Home</Text>
+          <TouchableOpacity
+            onPress={() => {
+              navigation.navigate("Settings");
+            }}
+          >
+            <FontAwesome5 name="user-circle" size={28} color="#8D6E63" />
+          </TouchableOpacity>
+        </View>
 
-        {/* Hero loyalty card replaces the header + Stats */}
-        <HeroLoyaltyCard
-          username={user.username}
-          active={activeCards}
-          best={bestProgress}
-          streak={streak}
-          flipped={flipped}
-          onFlip={() => {
-            setFlipped((v) => !v);
-          }}
+        {/* Loyalty Card (Flip functionality) - Replaces the old QR Code Card */}
+        <LoyaltyCard
+          stamps={activeCard ? activeCard.stamps : 0}
+          totalStamps={activeCard ? activeCard.totalStamps : 10}
+          qrValue={user.id || "user-id-placeholder-123"}
+          userName={user.username}
         />
 
-        <View style={tw`mb-4`}>
-          <View style={tw`flex-row items-center justify-between mb-2`}>
-            <Text style={tw`text-base font-semibold text-gray-800`}>
-              Offers
+        {/* Circular Progress Section 
+             Note: Since the card now shows the stamps, this section might be redundant.
+             However, keeping it for now in case the user wants the large indicator as well,
+             or we can remove it if it feels cluttered.
+        */}
+        <View style={tw`items-center mb-8`}>
+          <View
+            style={tw`items-center justify-center w-40 h-40 border-8 border-[#D97706] rounded-full bg-white shadow-sm mb-4`}
+          >
+            <Text style={tw`text-4xl font-bold text-[#3E2723]`}>
+              {`${activeCard ? activeCard.stamps : 0}/${activeCard ? activeCard.totalStamps : 10}`}
             </Text>
-            <Text style={tw`text-xs text-indigo-500`}>See all</Text>
+            <Text style={tw`text-sm text-[#5D4037] font-medium`}>Stamps</Text>
           </View>
-          <FlatList
-            data={offers}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            renderItem={renderOffer}
-            keyExtractor={(o) => o.id}
-          />
+          <Text style={tw`text-[#3E2723] text-base mb-1`}>
+            {`Next Reward: ${activeCard ? "Free Drink" : "Start collecting!"}`}
+          </Text>
         </View>
 
-        <View>
-          <Text style={tw`text-base font-semibold text-gray-800 mb-3`}>
-            Your Cards
-          </Text>
-          <FlatList
-            data={cards}
-            renderItem={renderCard}
-            keyExtractor={(c) => c.id}
-            scrollEnabled={false}
-          />
+        {/* View Rewards Button */}
+        <TouchableOpacity
+          style={tw`w-full bg-[#A1887F] py-4 rounded-2xl flex-row items-center justify-center mb-8 shadow-sm`}
+          onPress={() => {
+            navigation.navigate("Offers");
+          }}
+        >
+          <FontAwesome5 name="mug-hot" size={20} color="white" style={tw`mr-3`} />
+          <Text style={tw`text-white font-bold text-lg`}>View Rewards</Text>
+        </TouchableOpacity>
+
+        {/* Bottom Actions Grid */}
+        <View style={tw`flex-row w-full justify-between gap-4`}>
+          {/* Find a Cafe */}
+          <TouchableOpacity
+            style={tw`flex-1 bg-[#EFEBE9] rounded-2xl p-6 items-center justify-center h-32`}
+            onPress={() => {
+              alert("Map feature coming soon!");
+            }}
+          >
+            <FontAwesome5
+              name="map-marker-alt"
+              size={28}
+              color="#3E2723"
+              style={tw`mb-2`}
+            />
+            <Text style={tw`text-[#3E2723] font-semibold text-center`}>Find a Cafe</Text>
+          </TouchableOpacity>
+
+          {/* Transaction History */}
+          <TouchableOpacity
+            style={tw`flex-1 bg-[#EFEBE9] rounded-2xl p-6 items-center justify-center h-32`}
+            onPress={() => {
+              navigation.navigate("History");
+            }}
+          >
+            <FontAwesome5
+              name="clock"
+              size={28}
+              color="#3E2723"
+              style={tw`mb-2`}
+            />
+            <Text style={tw`text-[#3E2723] font-semibold text-center`}>{"Transaction\nHistory"}</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </SafeAreaView>

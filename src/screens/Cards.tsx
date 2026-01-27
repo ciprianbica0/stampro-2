@@ -35,7 +35,7 @@ export default function CardsScreen({ navigation }: CardsScreenProps) {
       }
     };
 
-    loadCards().catch(() => {});
+    loadCards().catch(() => { });
   }, []);
 
   const renderCard = ({ item }: { item: Card }) => {
@@ -47,7 +47,7 @@ export default function CardsScreen({ navigation }: CardsScreenProps) {
       <TouchableOpacity
         style={tw`mb-4 bg-white rounded-3xl shadow-lg overflow-hidden`}
         onPress={() => {
-          navigation.navigate("HomeStack", {
+          navigation.navigate("Dashboard", {
             screen: "CardDetails",
             params: { cardId: item.id },
           });
