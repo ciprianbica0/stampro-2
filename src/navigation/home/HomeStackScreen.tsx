@@ -63,7 +63,8 @@ export default function HomeTabs() {
           let name: keyof typeof Ionicons.glyphMap = "home-outline";
           if (route.name === "Home") name = focused ? "home" : "home-outline";
           if (route.name === "Offers") name = focused ? "cafe" : "cafe-outline";
-          if (route.name === "Settings") name = focused ? "settings" : "settings-outline";
+          if (route.name === "Settings")
+            name = focused ? "settings" : "settings-outline";
           return (
             <View
               style={[
@@ -113,7 +114,11 @@ export default function HomeTabs() {
         component={OffersScreen}
         options={{ tabBarLabel: "Rewards" }}
       />
-      <Tab.Screen name="Settings" component={SettingsStackNavigator} options={{ tabBarLabel: "Settings" }} />
+      <Tab.Screen
+        name="Settings"
+        component={SettingsStackNavigator}
+        options={{ tabBarLabel: "Settings" }}
+      />
     </Tab.Navigator>
   );
 }

@@ -35,18 +35,6 @@ export default function AvatarButton({
     lg: `w-10 h-10`,
   }[size];
 
-  const badgeSize = {
-    sm: 14,
-    md: 16,
-    lg: 18,
-  }[size];
-
-  const badgeFont = {
-    sm: 10,
-    md: 11,
-    lg: 12,
-  }[size];
-
   return (
     <TouchableOpacity
       style={[

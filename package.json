@@ -1,11 +1,12 @@
 {
   "name": "stampro",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "main": "src/AppEntry.tsx",
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "prebuild:ios": "npx expo prebuild --platform ios",
     "web": "expo start --web",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
