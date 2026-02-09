@@ -39,3 +39,8 @@ yarn-error.*
 documentation
 ios
 android
+
+# Ignore local build and config files if they are not meant to be committed
+Fastfile
+Makefile
+Gemfile
