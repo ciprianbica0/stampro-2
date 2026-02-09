@@ -58,23 +58,60 @@ export default function HomeTabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarIcon: ({ color, size }) => {
+        tabBarIcon: ({ color, focused }) => {
           let name: keyof typeof Ionicons.glyphMap = "home-outline";
-          if (route.name === "Dashboard") name = "home-outline";
-          if (route.name === "Offers") name = "storefront-outline";
+          if (route.name === "Home") name = focused ? "home" : "home-outline";
+          if (route.name === "Offers") name = focused ? "cafe" : "cafe-outline";
           if (route.name === "Settings") name = "settings-outline";
-          if (route.name === "Scan") name = "camera-outline";
-          return <Ionicons name={name} size={size} color={color} />;
+          return (
+            <Ionicons
+              name={name}
+              size={22}
+              color={color}
+              style={
+                focused
+                  ? {
+                      backgroundColor: "#E6ECEA",
+                      borderRadius: 999,
+                      padding: 10,
+                    }
+                  : undefined
+              }
+            />
+          );
         },
-        tabBarActiveTintColor: "#059669",
-        tabBarInactiveTintColor: "gray",
-        tabBarStyle: [{ height: 64, paddingVertical: 8 }, null],
+        tabBarActiveTintColor: "#216B5B",
+        tabBarInactiveTintColor: "#5A544E",
+        tabBarStyle: {
+          height: 82,
+          borderTopWidth: 0,
+          borderRadius: 24,
+          position: "absolute",
+          left: 16,
+          right: 16,
+          bottom: 16,
+          paddingTop: 10,
+          paddingBottom: 8,
+          backgroundColor: "#F9FAFA",
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.1,
+          shadowRadius: 16,
+          elevation: 6,
+        },
         tabBarLabelStyle: { fontSize: 12 },
       })}
     >
-      <Tab.Screen name="Dashboard" component={HomeStackNavigator} />
-      <Tab.Screen name="Offers" component={OffersScreen} />
-      <Tab.Screen name="Scan" component={ScanScreen} />
+      <Tab.Screen
+        name="Home"
+        component={HomeStackNavigator}
+        options={{ tabBarLabel: "Home" }}
+      />
+      <Tab.Screen
+        name="Offers"
+        component={OffersScreen}
+        options={{ tabBarLabel: "Rewards" }}
+      />
       <Tab.Screen name="Settings" component={SettingsStackNavigator} />
     </Tab.Navigator>
   );

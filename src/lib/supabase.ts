@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+const mockAuthMode = __DEV__ && process.env.EXPO_PUBLIC_MOCK_AUTH !== "false";
 
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error(
@@ -14,8 +15,8 @@ if (!supabaseUrl || !supabaseAnonKey) {
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     storage: AsyncStorage,
-    autoRefreshToken: true,
-    persistSession: true,
+    autoRefreshToken: !mockAuthMode,
+    persistSession: !mockAuthMode,
     detectSessionInUrl: false,
   },
 });

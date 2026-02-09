@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   Text,
   ScrollView,
-  Image,
 } from "react-native";
 import tw from "twrnc";
 
@@ -23,10 +22,11 @@ interface SettingsScreenProps {
 
 export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const [user, setUser] = React.useState<User>({
-    username: "Guest",
+    username: "Andrei",
     type: "customer",
   });
   const [loading, setLoading] = React.useState(true);
+  const mockAuthMode = __DEV__ && process.env.EXPO_PUBLIC_MOCK_AUTH !== "false";
 
   React.useEffect(() => {
     const loadUser = async () => {
@@ -39,17 +39,21 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
         setLoading(false);
       }
     };
-    loadUser();
+    loadUser().catch((error) => {
+      console.error("Settings initialization error:", error);
+    });
   }, []);
 
   const handlePress = async (action: string) => {
     if (action === "logout" && navigation) {
       try {
-        await supabase.auth.signOut();
+        if (!mockAuthMode) {
+          await supabase.auth.signOut();
+        }
         // Reset navigation to LoginChoice to clear history
         navigation.reset({
           index: 0,
-          routes: [{ name: 'LoginChoice' as never }],
+          routes: [{ name: "LoginChoice" as never }],
         });
       } catch (error) {
         console.error("Logout failed:", error);
@@ -60,7 +64,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
       // Similar to logout for now
       navigation.reset({
         index: 0,
-        routes: [{ name: 'LoginChoice' as never }],
+        routes: [{ name: "LoginChoice" as never }],
       });
     }
     // Handle other actions
@@ -117,7 +121,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
           {isCafe ? "Cafe Settings" : "Settings"}
         </Text>
         <TouchableOpacity>
-          <Text style={tw`text-[#8D6E63] font-semibold`}>Done</Text>
+          <Text style={tw`text-[#8D6E63] font-semibold`} />
         </TouchableOpacity>
       </View>
 

@@ -133,7 +133,18 @@ export default function LoginChoiceScreen({
         </View>
 
         {/* Footer */}
-        <View style={tw`w-full items-center z-10 mb-4 mt-8`}>
+        <View style={tw`w-full items-center z-10 mt-6`}>
+          <TouchableOpacity
+            style={tw`px-3 py-2 rounded-full border border-[#8D6E63] opacity-70 mb-3`}
+            activeOpacity={0.7}
+            onPress={() => {
+              navigation.navigate("HomeTabs");
+            }}
+          >
+            <Text style={tw`text-[12px] text-[#5D4037] font-semibold`}>
+              Skip authentication (testing only)
+            </Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.navigate("CafeTabs")}>
             <Text style={[tw`font-bold text-sm`, { color: "#5D4037" }]}>
               Are you a cafe partner? <Text style={{ textDecorationLine: "underline" }}>Log In.</Text>

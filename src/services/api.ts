@@ -1,8 +1,42 @@
+import { SERVICE_CONFIG } from "./config";
 import type { User, Card, Offer, Cafe, CreateOfferRequest } from "../types/Api";
 import { supabaseCafesService } from "./supabase/cafes";
 import { supabaseCardsService } from "./supabase/cards";
 import { supabaseOffersService } from "./supabase/offers";
 import { supabaseUsersService } from "./supabase/users";
+
+const useMocks = __DEV__ && SERVICE_CONFIG.USE_MOCKS_IN_DEV;
+
+const MOCK_USER: User = {
+  id: "mock-user-andrei",
+  username: "Andrei",
+  type: "customer",
+};
+
+const MOCK_CARD: Card = {
+  id: "mock-card-1",
+  brand: "Stampro",
+  progress: 80,
+  target: 100,
+  stamps: 8,
+  totalStamps: 10,
+  businessName: "Stampro Coffee",
+  brandColor: "#216B5B",
+};
+
+const MOCK_OFFERS: Offer[] = [
+  {
+    id: "mock-offer-1",
+    title: "Free Coffee",
+    subtitle: "Redeem at 10 stamps",
+    stamps: 10,
+  },
+];
+
+const MOCK_CAFE: Cafe = {
+  username: "Stampro Cafe",
+  type: "cafe",
+};
 
 /**
  * API Service Implementation
@@ -22,6 +56,10 @@ export const apiService = {
    * Get user data from Supabase
    */
   async getUser(): Promise<User> {
+    if (useMocks) {
+      return MOCK_USER;
+    }
+
     try {
       const user = await supabaseUsersService.getUser();
 
@@ -31,10 +69,10 @@ export const apiService = {
 
       // Fallback if no user found
       console.warn("No user found in Supabase, returning default");
-      return { username: "Guest", type: "customer" };
+      return { username: "Andrei", type: "customer" };
     } catch (error) {
       console.error("Failed to fetch user:", error);
-      return { username: "Guest", type: "customer" };
+      return { username: "Andrei", type: "customer" };
     }
   },
 
@@ -42,6 +80,10 @@ export const apiService = {
    * Get all loyalty cards from Supabase
    */
   async getCards(): Promise<Card[]> {
+    if (useMocks) {
+      return [MOCK_CARD];
+    }
+
     try {
       return await supabaseCardsService.getCards();
     } catch (error) {
@@ -54,6 +96,10 @@ export const apiService = {
    * Get all offers from Supabase
    */
   async getOffers(): Promise<Offer[]> {
+    if (useMocks) {
+      return MOCK_OFFERS;
+    }
+
     try {
       return await supabaseOffersService.getOffers();
     } catch (error) {
@@ -66,6 +112,10 @@ export const apiService = {
    * Get cafe info from Supabase
    */
   async getCafe(): Promise<Cafe> {
+    if (useMocks) {
+      return MOCK_CAFE;
+    }
+
     try {
       const cafe = await supabaseCafesService.getCafe();
 
@@ -85,6 +135,15 @@ export const apiService = {
    * Create a new offer in Supabase
    */
   async createOffer(offer: CreateOfferRequest): Promise<Offer> {
+    if (useMocks) {
+      return {
+        id: `mock-offer-${Date.now()}`,
+        title: offer.title,
+        stamps: offer.stamps,
+        subtitle: "Mock offer",
+      };
+    }
+
     try {
       const created = await supabaseOffersService.createOffer(offer);
 
@@ -123,6 +182,15 @@ export const apiService = {
     card?: Card;
     rewardUnlocked?: boolean;
   }> {
+    if (useMocks) {
+      return {
+        success: true,
+        message: "Stamp added! 9/10",
+        card: { ...MOCK_CARD, stamps: 9, progress: 90 },
+        rewardUnlocked: false,
+      };
+    }
+
     try {
       // For MVP: Get the first card and add a stamp to it
       // In production: Get or create card for specific customer and cafe
@@ -168,6 +236,10 @@ export const apiService = {
    * Get user by ID
    */
   async getUserById(userId: string): Promise<User | null> {
+    if (useMocks) {
+      return { ...MOCK_USER, id: userId };
+    }
+
     try {
       return await supabaseUsersService.getUserById(userId);
     } catch (error) {
