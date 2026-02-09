@@ -1,16 +1,10 @@
-import { FontAwesome5 } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React from "react";
-import {
-  SafeAreaView,
-  ScrollView,
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
-} from "react-native";
+import { SafeAreaView, ScrollView, View, Text } from "react-native";
 import tw from "twrnc";
 
+import AlmostThere from "../components/AlmostThere";
+import AvatarButton from "../components/AvatarButton";
 import LoyaltyCard from "../components/LoyaltyCard";
 import { apiService } from "../services";
 import type { Card } from "../types/Api";
@@ -22,7 +16,7 @@ export default function Dashboard({ navigation }: DashboardProps) {
   const [cards, setCards] = React.useState<Card[]>([]);
 
   const [user, setUser] = React.useState<{ username: string; id?: string }>({
-    username: "Andrei",
+    username: "",
   });
 
   // Home view shows the user's primary active card.
@@ -52,6 +46,49 @@ export default function Dashboard({ navigation }: DashboardProps) {
     return trimmed.split(" ")[0];
   }, [user.username]);
 
+  const progressItems = React.useMemo(() => {
+    const fallbackItems = [
+      {
+        id: "fallback-1",
+        title: "Free Latte - Cafe Nero",
+        current: 2,
+        total: 4,
+        image:
+          "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&q=80",
+      },
+      {
+        id: "fallback-2",
+        title: "Pastry Reward - Starbucks",
+        current: 3,
+        total: 5,
+        image:
+          "https://images.unsplash.com/photo-1555507036-ab794f4afe5a?w=300&q=80",
+      },
+      {
+        id: "fallback-3",
+        title: "Special Drink - Costa Coffee",
+        current: 1,
+        total: 3,
+        image:
+          "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300&q=80",
+      },
+    ];
+
+    const mapped = cards.slice(0, 3).map((card, index) => ({
+      id: card.id,
+      title: `Free Latte - ${card.businessName ?? card.brand ?? "Partner Cafe"}`,
+      current: card.stamps,
+      total: card.totalStamps,
+      image: fallbackItems[index]?.image ?? fallbackItems[0].image,
+    }));
+
+    if (mapped.length === 3) {
+      return mapped;
+    }
+
+    return [...mapped, ...fallbackItems.slice(mapped.length)];
+  }, [cards]);
+
   return (
     <SafeAreaView style={tw`flex-1 bg-[#F2F0ED]`}>
       <ScrollView
@@ -70,28 +107,18 @@ export default function Dashboard({ navigation }: DashboardProps) {
             >{`Good Morning, ${firstName}`}</Text>
           </View>
 
-          <TouchableOpacity
-            style={[
-              tw`w-[56px] h-[56px] rounded-full items-center justify-center`,
-              {
-                backgroundColor: "#F7AF85",
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 3 },
-                shadowOpacity: 0.12,
-                shadowRadius: 6,
-                elevation: 3,
-              },
-            ]}
+          <AvatarButton
+            source={require("../../assets/stampro-logo-min-no-bg.png")}
+            initials={(user.username ?? "")
+              .trim()
+              .split(" ")[0]
+              ?.slice(0, 2)
+              .toUpperCase()}
             onPress={() => {
               navigation.navigate("Settings");
             }}
-          >
-            <Image
-              source={require("../../assets/stampro-logo-min-no-bg.png")}
-              style={tw`w-8 h-8`}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
+            size="md"
+          />
         </View>
 
         <LoyaltyCard
@@ -101,30 +128,12 @@ export default function Dashboard({ navigation }: DashboardProps) {
           userName={user.username}
         />
 
-        <TouchableOpacity
-          style={[
-            tw`w-full py-5 rounded-[20px] flex-row items-center justify-center mt-7`,
-            {
-              backgroundColor: "#216B5B",
-              shadowColor: "#0F3D33",
-              shadowOffset: { width: 0, height: 8 },
-              shadowOpacity: 0.18,
-              shadowRadius: 12,
-              elevation: 4,
-            },
-          ]}
-          onPress={() => {
-            navigation.navigate("Scan");
+        <AlmostThere
+          items={progressItems}
+          onSeeAll={() => {
+            navigation.navigate("Offers");
           }}
-        >
-          <FontAwesome5
-            name="qrcode"
-            size={24}
-            color="white"
-            style={tw`mr-3`}
-          />
-          <Text style={tw`text-white font-bold text-[18px]`}>Show QR</Text>
-        </TouchableOpacity>
+        />
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import React, { useEffect, useMemo, useState } from "react";
@@ -6,7 +7,7 @@ import {
   View,
   Text,
   TouchableOpacity,
-  ScrollView,
+  useWindowDimensions,
 } from "react-native";
 import Svg, { Circle, G } from "react-native-svg";
 import tw from "twrnc";
@@ -26,6 +27,7 @@ type Milestone = {
 
 export default function OffersScreen() {
   const navigation = useNavigation();
+  const { height } = useWindowDimensions();
   const [cards, setCards] = useState<Card[]>([]);
 
   useEffect(() => {
@@ -75,19 +77,23 @@ export default function OffersScreen() {
     [],
   );
 
-  const radius = 106;
-  const strokeWidth = 22;
-  const circumference = 2 * Math.PI * radius;
   const arcRatio = 0.88;
-  const arcLength = circumference * arcRatio;
-  const progressOffset = arcLength * (1 - progress);
+  const compact = height < 820;
+  const ringSize = compact ? 184 : 210;
+  const ringViewBox = ringSize;
+  const ringCenter = ringSize / 2;
+  const ringRadius = compact ? 70 : 80;
+  const ringStroke = compact ? 14 : 16;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringArcLength = ringCircumference * arcRatio;
+  const ringProgressOffset = ringArcLength * (1 - progress);
+  const heroScale = Math.min(1, Math.max(0.84, height / 840));
+  const heroTitleSize = Math.round(38 * heroScale);
+  const heroSubtitleSize = Math.round(14 * heroScale);
 
   return (
     <SafeAreaView style={tw`flex-1 bg-[#F2F0ED]`}>
-      <ScrollView
-        contentContainerStyle={tw`px-6 pt-5 pb-44`}
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={tw`flex-1 px-5 pt-4 pb-34`}>
         <View style={tw`flex-row items-center justify-between`}>
           <TouchableOpacity
             style={tw`w-10 h-10 items-center justify-center`}
@@ -97,46 +103,47 @@ export default function OffersScreen() {
           >
             <Ionicons name="arrow-back" size={34} color="#0E1832" />
           </TouchableOpacity>
-          <Text style={tw`text-[#0E1832] font-bold text-[24px]`}>
+          <Text style={tw`text-[#0E1832] font-bold text-[22px]`}>
             My Rewards
           </Text>
           <TouchableOpacity
             style={tw`w-10 h-10 items-center justify-center`}
             onPress={() => {
-              navigation.navigate(
-                "Home" as never,
-                { screen: "History" } as never,
-              );
+              (navigation.navigate as any)("Home", { screen: "History" });
             }}
           >
             <Ionicons name="time-outline" size={32} color="#0E1832" />
           </TouchableOpacity>
         </View>
 
-        <View style={tw`items-center mt-10`}>
-          <View style={{ width: 280, height: 280 }}>
-            <Svg width="280" height="280" viewBox="0 0 280 280">
-              <G rotation="-112" origin="140, 140">
+        <View style={tw`items-center mt-4`}>
+          <View style={{ width: ringSize, height: ringSize }}>
+            <Svg
+              width={ringViewBox}
+              height={ringViewBox}
+              viewBox={`0 0 ${ringViewBox} ${ringViewBox}`}
+            >
+              <G rotation="-112" origin={`${ringCenter}, ${ringCenter}`}>
                 <Circle
-                  cx="140"
-                  cy="140"
-                  r={radius}
+                  cx={ringCenter}
+                  cy={ringCenter}
+                  r={ringRadius}
                   stroke="#DDE3EA"
-                  strokeWidth={strokeWidth}
+                  strokeWidth={ringStroke}
                   fill="none"
                   strokeLinecap="round"
-                  strokeDasharray={`${arcLength} ${circumference}`}
+                  strokeDasharray={`${ringArcLength} ${ringCircumference}`}
                 />
                 <Circle
-                  cx="140"
-                  cy="140"
-                  r={radius}
+                  cx={ringCenter}
+                  cy={ringCenter}
+                  r={ringRadius}
                   stroke="#237763"
-                  strokeWidth={strokeWidth}
+                  strokeWidth={ringStroke}
                   fill="none"
                   strokeLinecap="round"
-                  strokeDasharray={`${arcLength} ${circumference}`}
-                  strokeDashoffset={progressOffset}
+                  strokeDasharray={`${ringArcLength} ${ringCircumference}`}
+                  strokeDashoffset={ringProgressOffset}
                 />
               </G>
             </Svg>
@@ -144,138 +151,150 @@ export default function OffersScreen() {
             <View style={tw`absolute inset-0 items-center justify-center`}>
               <View style={tw`flex-row items-end`}>
                 <Text
-                  style={tw`text-[#0E1832] text-[74px] font-bold leading-[74px]`}
+                  style={tw`text-[#0E1832] text-[48px] font-bold leading-[50px]`}
                 >
                   {stamps}
                 </Text>
                 <Text
-                  style={tw`text-[#90A0B8] text-[58px] leading-[64px]`}
+                  style={tw`text-[#90A0B8] text-[36px] leading-[42px]`}
                 >{`/${totalStamps}`}</Text>
               </View>
-              <Text style={tw`text-[#B07A41] text-[17px] tracking-[3px] mt-2`}>
+              <Text style={tw`text-[#B07A41] text-[13px] tracking-[2px] mt-1`}>
                 BEANS
               </Text>
             </View>
           </View>
 
-          <Text style={tw`text-[#0E1832] text-[56px] font-bold mt-4`}>
+          <Text
+            style={[
+              tw`text-[#0E1832] font-bold mt-2`,
+              { fontSize: heroTitleSize, lineHeight: heroTitleSize + 2 },
+            ]}
+          >
             Almost there!
           </Text>
-          <Text style={tw`text-[#657A98] text-[20px] mt-1 text-center`}>
+          <Text
+            style={[
+              tw`text-[#657A98] mt-1 text-center`,
+              { fontSize: heroSubtitleSize, lineHeight: heroSubtitleSize + 4 },
+            ]}
+          >
             {`Collect ${remaining} more beans for a free Latte`}
           </Text>
         </View>
 
-        <Text style={tw`text-[#0E1832] text-[46px] font-bold mt-12 mb-5`}>
+        <Text style={tw`text-[#0E1832] text-[30px] font-bold mt-3 mb-2`}>
           Your Milestones
         </Text>
 
-        {milestones.map((item) => {
-          const isReady = item.state === "ready";
-          const isProgress = item.state === "progress";
-          const isLocked = item.state === "locked";
-          const cardMuted = isLocked ? "#6B7280" : "#0E1832";
-          const subMuted = isReady
-            ? "#237763"
-            : isLocked
-              ? "#AFB7C3"
-              : "#7B8BA3";
-          const progressPct =
-            isProgress && item.current && item.target
-              ? Math.min(1, item.current / item.target)
-              : 0;
+        <View style={tw`gap-2`}>
+          {milestones.map((item) => {
+            const isReady = item.state === "ready";
+            const isProgress = item.state === "progress";
+            const isLocked = item.state === "locked";
+            const cardMuted = isLocked ? "#6B7280" : "#0E1832";
+            const subMuted = isReady
+              ? "#237763"
+              : isLocked
+                ? "#AFB7C3"
+                : "#7B8BA3";
+            const progressPct =
+              isProgress && item.current && item.target
+                ? Math.min(1, item.current / item.target)
+                : 0;
 
-          return (
-            <View
-              key={item.id}
-              style={[
-                tw`rounded-[22px] px-5 py-5 mb-4 flex-row items-center`,
-                { backgroundColor: "#FAFBFC" },
-              ]}
-            >
+            return (
               <View
+                key={item.id}
                 style={[
-                  tw`w-22 h-22 rounded-[18px] items-center justify-center mr-4`,
-                  { backgroundColor: isLocked ? "#F4F6F8" : "#F4EFE8" },
+                  tw`rounded-[18px] px-4 py-3 flex-row items-center`,
+                  { backgroundColor: "#FAFBFC" },
                 ]}
               >
-                <FontAwesome5
-                  name={item.icon}
-                  size={30}
-                  color={isLocked ? "#CFD6DF" : "#B07A41"}
-                />
-              </View>
-
-              <View style={tw`flex-1`}>
-                <Text
-                  numberOfLines={1}
-                  style={[tw`text-[24px] font-bold`, { color: cardMuted }]}
-                >
-                  {item.title}
-                </Text>
-                {isProgress ? (
-                  <View style={tw`mt-2`}>
-                    <View
-                      style={tw`h-3 rounded-full bg-[#E5EAF0] overflow-hidden`}
-                    >
-                      <View
-                        style={[
-                          tw`h-3 rounded-full`,
-                          {
-                            width: `${progressPct * 100}%`,
-                            backgroundColor: "#78A9A0",
-                          },
-                        ]}
-                      />
-                    </View>
-                    <Text
-                      style={tw`text-right text-[14px] text-[#7B8BA3] mt-1`}
-                    >
-                      {item.subtitle}
-                    </Text>
-                  </View>
-                ) : (
-                  <Text style={[tw`text-[15px] mt-1`, { color: subMuted }]}>
-                    {item.subtitle}
-                  </Text>
-                )}
-              </View>
-
-              {isReady ? (
-                <TouchableOpacity
+                <View
                   style={[
-                    tw`ml-3 rounded-[18px] px-6 py-4`,
-                    {
-                      backgroundColor: "#237763",
-                      shadowColor: "#0F3D33",
-                      shadowOffset: { width: 0, height: 6 },
-                      shadowOpacity: 0.15,
-                      shadowRadius: 10,
-                      elevation: 3,
-                    },
+                    tw`w-14 h-14 rounded-[14px] items-center justify-center mr-3`,
+                    { backgroundColor: isLocked ? "#F4F6F8" : "#F4EFE8" },
                   ]}
                 >
-                  <Text style={tw`text-white font-semibold text-[17px]`}>
-                    Redeem
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <Ionicons
-                  name="lock-closed"
-                  size={22}
-                  color={isLocked ? "#CFD6DF" : "#BFC9D8"}
-                  style={tw`ml-3`}
-                />
-              )}
-            </View>
-          );
-        })}
-      </ScrollView>
+                  <FontAwesome5
+                    name={item.icon}
+                    size={20}
+                    color={isLocked ? "#CFD6DF" : "#B07A41"}
+                  />
+                </View>
 
-      <View style={tw`absolute bottom-8 left-0 right-0 items-center`}>
+                <View style={tw`flex-1`}>
+                  <Text
+                    numberOfLines={1}
+                    style={[tw`text-[16px] font-bold`, { color: cardMuted }]}
+                  >
+                    {item.title}
+                  </Text>
+                  {isProgress ? (
+                    <View style={tw`mt-1`}>
+                      <View
+                        style={tw`h-2 rounded-full bg-[#E5EAF0] overflow-hidden`}
+                      >
+                        <View
+                          style={[
+                            tw`h-2 rounded-full`,
+                            {
+                              width: `${progressPct * 100}%`,
+                              backgroundColor: "#78A9A0",
+                            },
+                          ]}
+                        />
+                      </View>
+                      <Text
+                        style={tw`text-right text-[11px] text-[#7B8BA3] mt-1`}
+                      >
+                        {item.subtitle}
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text style={[tw`text-[12px] mt-1`, { color: subMuted }]}>
+                      {item.subtitle}
+                    </Text>
+                  )}
+                </View>
+
+                {isReady ? (
+                  <TouchableOpacity
+                    style={[
+                      tw`ml-2 rounded-[14px] px-4 py-3`,
+                      {
+                        backgroundColor: "#237763",
+                        shadowColor: "#0F3D33",
+                        shadowOffset: { width: 0, height: 6 },
+                        shadowOpacity: 0.15,
+                        shadowRadius: 10,
+                        elevation: 3,
+                      },
+                    ]}
+                  >
+                    <Text style={tw`text-white font-semibold text-[14px]`}>
+                      Redeem
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <Ionicons
+                    name="lock-closed"
+                    size={18}
+                    color={isLocked ? "#CFD6DF" : "#BFC9D8"}
+                    style={tw`ml-2`}
+                  />
+                )}
+              </View>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={tw`absolute bottom-6 left-0 right-0 items-center`}>
         <TouchableOpacity
           style={[
-            tw`rounded-full px-10 py-6 flex-row items-center`,
+            tw`rounded-full px-8 py-4 flex-row items-center`,
             {
               backgroundColor: "#237763",
               shadowColor: "#0F3D33",
@@ -286,16 +305,16 @@ export default function OffersScreen() {
             },
           ]}
           onPress={() => {
-            navigation.navigate("Home" as never, { screen: "Scan" } as never);
+            (navigation.navigate as any)("Home", { screen: "Scan" });
           }}
         >
           <FontAwesome5
             name="qrcode"
-            size={28}
+            size={22}
             color="#EAF5F1"
-            style={tw`mr-4`}
+            style={tw`mr-3`}
           />
-          <Text style={tw`text-[#EAF5F1] font-bold text-[21px]`}>
+          <Text style={tw`text-[#EAF5F1] font-bold text-[18px]`}>
             Scan to Earn
           </Text>
         </TouchableOpacity>

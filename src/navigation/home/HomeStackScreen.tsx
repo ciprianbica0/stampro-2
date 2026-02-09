@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
+import { View } from "react-native";
 
 import CardDetails from "../../screens/CardDetails";
 import Dashboard from "../../screens/Dashboard";
@@ -62,22 +63,22 @@ export default function HomeTabs() {
           let name: keyof typeof Ionicons.glyphMap = "home-outline";
           if (route.name === "Home") name = focused ? "home" : "home-outline";
           if (route.name === "Offers") name = focused ? "cafe" : "cafe-outline";
-          if (route.name === "Settings") name = "settings-outline";
+          if (route.name === "Settings") name = focused ? "settings" : "settings-outline";
           return (
-            <Ionicons
-              name={name}
-              size={22}
-              color={color}
-              style={
-                focused
-                  ? {
-                      backgroundColor: "#E6ECEA",
-                      borderRadius: 999,
-                      padding: 10,
-                    }
-                  : undefined
-              }
-            />
+            <View
+              style={[
+                {
+                  width: 44,
+                  height: 44,
+                  borderRadius: 999,
+                  alignItems: "center",
+                  justifyContent: "center",
+                },
+                focused ? { backgroundColor: "#E6ECEA" } : undefined,
+              ]}
+            >
+              <Ionicons name={name} size={22} color={color} />
+            </View>
           );
         },
         tabBarActiveTintColor: "#216B5B",
@@ -112,7 +113,7 @@ export default function HomeTabs() {
         component={OffersScreen}
         options={{ tabBarLabel: "Rewards" }}
       />
-      <Tab.Screen name="Settings" component={SettingsStackNavigator} />
+      <Tab.Screen name="Settings" component={SettingsStackNavigator} options={{ tabBarLabel: "Settings" }} />
     </Tab.Navigator>
   );
 }
