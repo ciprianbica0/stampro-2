@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabase";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { User } from "../../types/Api";
 import { SUPABASE_TABLES } from "../config";
 
@@ -26,7 +27,13 @@ export const supabaseUsersService = {
       const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
 
       if (authError || !authUser) {
-        // Not logged in or error
+        // Not logged in or error -> fallback to a locally persisted cafe session (we support a simple username/password cafe login)
+        try {
+          const local = await AsyncStorage.getItem("cafe_session");
+          if (local) return JSON.parse(local) as User;
+        } catch (e) {
+          // ignore
+        }
         return null;
       }
 

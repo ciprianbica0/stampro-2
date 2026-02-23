@@ -78,6 +78,16 @@ export const supabaseOffersService = {
   },
 
   /**
+   * Convenience wrapper: get offers for a specific owner.
+   * NOTE: DB currently has no `created_by` column — this is a client-side wrapper
+   * that will be updated once the DB migration adds ownership.
+   */
+  async getOffersByOwner(_ownerId?: string): Promise<Offer[]> {
+    // For now return all offers (placeholder for future server-side filtering)
+    return this.getOffers();
+  },
+
+  /**
    * Create a new offer
    *
    * @param offer - Offer data to insert
@@ -94,7 +104,9 @@ export const supabaseOffersService = {
             stamps: offer.stamps,
             // Default values for optional fields
             subtitle: null,
-            image: "https://picsum.photos/200/120",
+            // allow caller to pass an image URL; fallback to placeholder
+            image: offer.image ?? "https://picsum.photos/200/120",
+            // created_by will be added/handled server-side after migration
           },
         ])
         .select("id, title, subtitle, image, stamps")

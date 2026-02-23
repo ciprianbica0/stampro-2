@@ -8,12 +8,13 @@ import {
   Text,
   TouchableOpacity,
   useWindowDimensions,
+  Image,
 } from "react-native";
 import Svg, { Circle, G } from "react-native-svg";
 import tw from "twrnc";
 
 import { apiService } from "../services";
-import type { Card } from "../types/Api";
+import type { Card, Offer } from "../types/Api";
 
 type Milestone = {
   id: string;
@@ -41,6 +42,39 @@ export default function OffersScreen() {
     };
     loadCards().catch(() => {});
   }, []);
+
+  // role + offers (cafe view)
+  const [isCafe, setIsCafe] = useState(false);
+  const [offers, setOffers] = useState<Offer[]>([]);
+  const [loadingOffers, setLoadingOffers] = useState(false);
+
+  useEffect(() => {
+    const loadUserAndOffers = async () => {
+      try {
+        const user = await apiService.getUser();
+        const cafeMode = user?.type === "cafe";
+        setIsCafe(!!cafeMode);
+
+        if (cafeMode) {
+          setLoadingOffers(true);
+          const data = await apiService.getCafeOffers();
+          setOffers(data);
+        }
+      } catch (err) {
+        console.warn("Offers load error:", err);
+      } finally {
+        setLoadingOffers(false);
+      }
+    };
+
+    // load on mount and whenever the screen gains focus (so newly-created offers appear)
+    const unsub = (navigation as any).addListener("focus", () => {
+      loadUserAndOffers().catch(() => {});
+    });
+
+    loadUserAndOffers().catch(() => {});
+    return unsub;
+  }, [navigation]);
 
   const activeCard = cards[0];
   const stamps = activeCard?.stamps ?? 7;
@@ -90,6 +124,81 @@ export default function OffersScreen() {
   const heroScale = Math.min(1, Math.max(0.84, height / 840));
   const heroTitleSize = Math.round(38 * heroScale);
   const heroSubtitleSize = Math.round(14 * heroScale);
+
+  if (isCafe) {
+    const canAdd = offers.length < 3;
+
+    return (
+      <SafeAreaView style={tw`flex-1 bg-[#F2F0ED]`}>
+        <View style={tw`flex-1 px-5 pt-4 pb-34`}>
+          <View style={tw`flex-row items-center justify-between`}>
+            <TouchableOpacity
+              style={tw`w-10 h-10 items-center justify-center`}
+              onPress={() => {
+                (navigation.navigate as any)("CafeTabs");
+              }}
+            >
+              <Ionicons name="arrow-back" size={34} color="#0E1832" />
+            </TouchableOpacity>
+            <Text style={tw`text-[#0E1832] font-bold text-[22px]`}>Offers</Text>
+            <View style={tw`w-10 h-10`} />
+          </View>
+
+          <View style={tw`mt-6`}>
+            {loadingOffers ? (
+              <Text style={tw`text-center text-[#7B8BA3]`}>Loading offers…</Text>
+            ) : offers.length === 0 ? (
+              <View style={tw`items-center`}>
+                <Text style={tw`text-lg text-[#657A98] mb-4`}>You have no offers yet.</Text>
+                <Text style={tw`text-sm text-[#90A0B8]`}>Create up to 3 offers for customers to redeem.</Text>
+              </View>
+            ) : (
+              <View style={tw`gap-3`}>
+                {offers.map((o) => (
+                  <View key={o.id} style={tw`flex-row bg-white rounded-xl p-3 items-center`}>
+                    {o.image ? (
+                      <Image source={{ uri: o.image }} style={{ width: 84, height: 56, borderRadius: 8, marginRight: 12 }} />
+                    ) : (
+                      <View style={[tw`w-20 h-14 rounded-md bg-gray-200 mr-3`]} />
+                    )}
+
+                    <View style={tw`flex-1`}>
+                      <Text numberOfLines={1} style={tw`font-bold text-[16px] text-[#0E1832]`}>{o.title}</Text>
+                      {o.subtitle ? <Text style={tw`text-sm text-[#7B8BA3] mt-1`}>{o.subtitle}</Text> : null}
+                    </View>
+
+                    <Text style={tw`text-sm text-[#7B8BA3]`}>{o.stamps}★</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        </View>
+
+        <View style={tw`absolute bottom-6 left-0 right-0 items-center`}>
+          <TouchableOpacity
+            style={[
+              tw`rounded-full px-8 py-4 flex-row items-center`,
+              {
+                backgroundColor: canAdd ? "#237763" : "#9CA3AF",
+                shadowColor: "#0F3D33",
+                shadowOffset: { width: 0, height: 10 },
+                shadowOpacity: 0.25,
+                shadowRadius: 14,
+                elevation: 8,
+              },
+            ]}
+            onPress={() => (navigation.navigate as any)("CreateOffer")}
+            disabled={!canAdd}
+          >
+            <FontAwesome5 name="plus" size={18} color="#EAF5F1" style={tw`mr-3`} />
+            <Text style={tw`text-[#EAF5F1] font-bold text-[18px]`}>Add another offer</Text>
+          </TouchableOpacity>
+          {!canAdd ? <Text style={tw`text-xs text-[#7B8BA3] mt-2`}>Maximum 3 offers</Text> : null}
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={tw`flex-1 bg-[#F2F0ED]`}>

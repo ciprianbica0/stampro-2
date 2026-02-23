@@ -34,6 +34,7 @@ export type Cafe = {
 export type CreateOfferRequest = {
   title: string;
   stamps: number;
+  image?: string; // optional image URL (will be saved to `offers.image`)
 };
 
 export type HealthResponse = {

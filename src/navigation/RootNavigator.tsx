@@ -16,6 +16,7 @@ export default function RootNavigator() {
         <RootStack.Screen name="LoginChoice" component={LoginChoiceScreen} />
         <RootStack.Screen name="AuthScreen" component={AuthScreen} />
         <RootStack.Screen name="HomeTabs" component={HomeStackScreen} />
+        <RootStack.Screen name="CafeLogin" component={require("../screens/CafeLogin").default} />
         <RootStack.Screen name="CafeTabs" component={CafeNavigator} />
       </RootStack.Navigator>
     </NavigationContainer>

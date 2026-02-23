@@ -8,9 +8,9 @@ import { supabaseUsersService } from "./supabase/users";
 const useMocks = __DEV__ && SERVICE_CONFIG.USE_MOCKS_IN_DEV;
 
 const MOCK_USER: User = {
-  id: "mock-user-andrei",
-  username: "Andrei",
-  type: "customer",
+  id: "test-cafe-user",
+  username: "TestCoffee",
+  type: "cafe",
 };
 
 const MOCK_CARD: Card = {
@@ -26,15 +26,16 @@ const MOCK_CARD: Card = {
 
 const MOCK_OFFERS: Offer[] = [
   {
-    id: "mock-offer-1",
-    title: "Free Coffee",
+    id: "test-offer-1",
+    title: "Free Espresso Shot",
     subtitle: "Redeem at 10 stamps",
     stamps: 10,
+    image: "https://picsum.photos/400/240?random=1",
   },
 ];
 
 const MOCK_CAFE: Cafe = {
-  username: "Stampro Cafe",
+  username: "TestCoffee",
   type: "cafe",
 };
 
@@ -104,6 +105,23 @@ export const apiService = {
       return await supabaseOffersService.getOffers();
     } catch (error) {
       console.error("Failed to fetch offers:", error);
+      return [];
+    }
+  },
+
+  /**
+   * Get offers owned by the currently authenticated cafe (dev wrapper).
+   * Will be updated to pass ownerId when DB ownership is added.
+   */
+  async getCafeOffers(): Promise<Offer[]> {
+    if (useMocks) {
+      return MOCK_OFFERS;
+    }
+
+    try {
+      return await supabaseOffersService.getOffersByOwner();
+    } catch (error) {
+      console.error("Failed to fetch cafe offers:", error);
       return [];
     }
   },

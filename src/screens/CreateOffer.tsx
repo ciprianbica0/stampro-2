@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image } from "react-native";
 import tw from "twrnc";
 
 import { apiService } from "../services";
@@ -8,11 +8,12 @@ import { apiService } from "../services";
 export default function CreateOfferScreen() {
   const [title, setTitle] = useState("");
   const [stamps, setStamps] = useState(5);
+  const [imageUrl, setImageUrl] = useState("");
   const navigation = useNavigation();
 
   const handleCreate = async () => {
     try {
-      await apiService.createOffer({ title, stamps });
+      await apiService.createOffer({ title, stamps, image: imageUrl || undefined });
       navigation.goBack();
     } catch (error) {
       console.error("Error creating offer:", error);
@@ -23,11 +24,26 @@ export default function CreateOfferScreen() {
     <View style={tw`flex-1 items-center justify-center bg-gray-50`}>
       <Text style={tw`text-2xl font-bold mb-6`}>Create Offer</Text>
       <TextInput
-        style={tw`w-10/12 bg-white rounded-xl p-4 mb-6 text-lg shadow`}
+        style={tw`w-10/12 bg-white rounded-xl p-4 mb-4 text-lg shadow`}
         placeholder="Offer title"
         value={title}
         onChangeText={setTitle}
       />
+
+      <TextInput
+        style={tw`w-10/12 bg-white rounded-xl p-4 mb-4 text-sm shadow`}
+        placeholder="Photo URL (optional)"
+        value={imageUrl}
+        onChangeText={setImageUrl}
+      />
+
+      {imageUrl ? (
+        <Image
+          source={{ uri: imageUrl }}
+          style={{ width: 260, height: 160, borderRadius: 12, marginBottom: 10 }}
+        />
+      ) : null}
+
       <View style={tw`w-10/12 mb-6 items-center`}>
         <Text style={tw`text-lg mb-2`}>Stamps needed: {stamps}</Text>
         <View style={tw`flex-row mb-2 flex-wrap`}>

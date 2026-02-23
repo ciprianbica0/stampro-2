@@ -2,8 +2,11 @@ import type { NavigationProp } from "@react-navigation/native";
 import Constants from "expo-constants";
 import React from "react";
 import { View, Text, TouchableOpacity, ScrollView, Image, StatusBar } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import tw from "twrnc";
 
+import CredentialsModal from "../components/auth/CredentialsModal";
+import { supabase } from "../lib/supabase";
 interface LoginChoiceScreenProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   navigation: NavigationProp<any>;
@@ -25,6 +28,10 @@ const ASSETS = {
 export default function LoginChoiceScreen({
   navigation,
 }: LoginChoiceScreenProps) {
+  const [cafeModalVisible, setCafeModalVisible] = React.useState(false);
+  const [cafeLoading, setCafeLoading] = React.useState(false);
+  const [cafeError, setCafeError] = React.useState<string | null>(null);
+
   return (
     <View style={[tw`flex-1 relative overflow-hidden`, { backgroundColor: "#FFF5E6" }]}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFF5E6" />
@@ -145,11 +152,68 @@ export default function LoginChoiceScreen({
               Skip authentication (testing only)
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.navigate("CafeTabs")}>
+          <TouchableOpacity onPress={() => { setCafeModalVisible(true); }}>
             <Text style={[tw`font-bold text-sm`, { color: "#5D4037" }]}>
               Are you a cafe partner? <Text style={{ textDecorationLine: "underline" }}>Log In.</Text>
             </Text>
           </TouchableOpacity>
+
+          <CredentialsModal
+            visible={cafeModalVisible}
+            title="Cafe Log In"
+            submitLabel="Sign in"
+            initialUsername=""
+            loading={cafeLoading}
+            error={cafeError}
+            onClose={() => setCafeModalVisible(false)}
+            onSubmit={async (username: string, password: string) => {
+              setCafeError(null);
+              setCafeLoading(true);
+              try {
+                // dev shortcut
+                if (__DEV__ && username === "TestCoffee" && password === "test") {
+                  await AsyncStorage.setItem(
+                    "cafe_session",
+                    JSON.stringify({
+                      id: "test-cafe-user",
+                      username: "TestCoffee",
+                      type: "cafe",
+                    }),
+                  );
+                  setCafeModalVisible(false);
+                  navigation.navigate("CafeTabs");
+                  return;
+                }
+
+                const res = await supabase.rpc("authenticate_user", { username, password });
+
+                const data = res.data as { id: string; username: string; type: string }[] | null;
+
+                if (!data || data.length === 0) {
+                  setCafeError("Invalid username or password");
+                  return;
+                }
+
+                const row = data[0];
+                await AsyncStorage.setItem(
+                  "cafe_session",
+                  JSON.stringify({
+                    id: row.id,
+                    username: row.username,
+                    type: row.type,
+                  }),
+                );
+
+                setCafeModalVisible(false);
+                navigation.navigate("CafeTabs");
+              } catch (err) {
+                console.error(err);
+                setCafeError("Unexpected error");
+              } finally {
+                setCafeLoading(false);
+              }
+            }}
+          />
 
           <Text style={tw`text-xs text-black mt-4 font-bold`}>
             v{Constants.expoConfig?.extra?.EXPO_APP_VERSION ?? "1.0.0"}
