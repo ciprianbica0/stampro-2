@@ -1,22 +1,24 @@
-# stampro
+# Stampro
 
-A small Expo-based React Native demo app (TypeScript) — Stampro.
+A React Native loyalty card app built with Expo and Supabase.
+
+> ⚠️ **Expo Go will NOT work.** This app uses native Google Sign-In libraries.
+> You must run `npm run android` to build the app.
+
+---
 
 ## Prerequisites
 
-- Node.js (16+ recommended)
-- npm (or use yarn)
-- Expo CLI (optional, install globally for convenience):
+- Node.js 18+
+- npm
+- Android Studio + Android SDK
+- A physical Android device or emulator with Google Play Services
 
-```bash
-npm install -g expo-cli
-```
+---
 
-## Setup
+## First-time Setup
 
-Clone the repo and install dependencies. The project has been migrated to ESLint v9 flat config and uses `eslint-config-universe`.
-
-Install dependencies with plain npm (no --legacy-peer-deps is required for the tested setup):
+### 1. Clone and install dependencies
 
 ```bash
 git clone <repo-url>
@@ -24,112 +26,89 @@ cd stampro
 npm install
 ```
 
-If you run into peer-dependency errors during install on your machine, you can retry with:
+### 2. Set up environment variables
+
+Copy the example env file and fill in the values (ask the team for these):
 
 ```bash
-npm install --legacy-peer-deps
+copy .env.example .env
 ```
 
-but that should be a fallback only.
+| Variable | Where to get it |
+|---|---|
+| `EXPO_PUBLIC_SUPABASE_URL` | Supabase Dashboard → Project Settings → API |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase Dashboard → Project Settings → API |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Ask the team |
+| `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET` | Ask the team |
 
-## Backend Setup (Supabase)
+### 3. Register your SHA-1 with Google (required for Google Sign-In)
 
-**Note:** The Flask backend is deprecated. Backend logic now lives in Supabase (SQL, RPC, and Edge Functions).
+Google Sign-In uses your machine's local Android debug keystore to verify you
+as a trusted developer. Every machine generates a different keystore, so your
+SHA-1 must be added to the Google Cloud Console or you will get **Error 10**.
 
-### Install Supabase dependencies
+**Step 1:** Build the app once to generate the Android folder and your local keystore:
 
 ```bash
-npm i @supabase/supabase-js react-native-url-polyfill
-npx expo install @react-native-async-storage/async-storage
+npm run android
 ```
 
-### Configure environment variables
-
-Add your Supabase credentials to `.env` in the project root:
-
-```env
-EXPO_PUBLIC_SUPABASE_URL=your-project-url.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
-
-**Important:** Use only the public anon key, never the service role key.
-
-### Run the SQL setup
-
-Paste the following SQL into your Supabase SQL Editor to create the health check table:
-
-```sql
--- Create the status_ping table
-CREATE TABLE public.status_ping (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  message TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- Enable Row Level Security
-ALTER TABLE public.status_ping ENABLE ROW LEVEL SECURITY;
-
--- Create a read-only policy for anonymous users
-CREATE POLICY "Allow anonymous read access"
-  ON public.status_ping
-  FOR SELECT
-  TO anon
-  USING (true);
-
--- Seed with one row
-INSERT INTO public.status_ping (message)
-VALUES ('ok');
-```
-
-After installing dependencies you can run the project with Expo:
+**Step 2:** Once the build finishes, open a new terminal and run:
 
 ```bash
-npm start
-# or
-expo start
+cd android
+.\gradlew signingReport
 ```
 
-Open the project in Expo Go (scan the QR) or press `a` / `i` in the terminal to open on Android/iOS emulators.
+**Step 3:** Look for the `Variant: debug` block and copy the `SHA1` value:
 
-## Helpful commands
+```
+Variant: debug
+Config: debug
+Store: C:\...\android\app\debug.keystore
+Alias: androiddebugkey
+SHA1: XX:XX:XX:XX:...
+```
 
-- Start (Expo):
+**Step 4:** Send the SHA1 to the team. They will add it to the Android OAuth
+Client in [Google Cloud Console](https://console.cloud.google.com/apis/credentials).
+
+**Step 5:** Once confirmed, you are ready to go. You only need to do this once per machine.
+
+---
+
+## Running the App
 
 ```bash
-npm start
+npm run android
 ```
 
-- Web:
+---
+
+## Helpful Commands
 
 ```bash
-npm run web
+npm run android      # Build and run on Android
+npm run lint         # Run ESLint
+npm run lint:fix     # Auto-fix lint issues
+npx tsc --noEmit     # Type-check without building
 ```
 
-- Lint (ESLint v9 flat config):
+---
 
-```bash
-npm run lint
-npm run lint:fix   # auto-fix where possible
-```
+## Architecture
 
-Notes about linting:
+- **Frontend:** React Native + Expo (TypeScript)
+- **Backend:** Supabase (Auth, Database, Edge Functions)
+- **Auth:** Google Sign-In via `@react-native-google-signin/google-signin` + Supabase ID token verification
+- **Styling:** twrnc (Tailwind for React Native)
 
-- The project uses a flat ESLint config exported from `eslint.config.mjs` which composes `eslint-config-universe` (native + TypeScript analysis) and Prettier.
-
-- Ignore globs are configured in the flat config using the `ignores` property (no `.eslintignore` file is required).
-
-- Many formatting/style issues are fixable via `npm run lint:fix` (Prettier rules and small import/order fixes).
-
-- To tweak or relax rules (for example `no-void` or `@typescript-eslint/no-explicit-any`) edit `eslint.config.mjs`.
-
-- Type-check (TypeScript):
-
-```bash
-npx tsc --noEmit
-```
+---
 
 ## Notes
 
-- This is a frontend-only demo. Mock data is located in `src/data/mock.ts`.
+- Mock data is located in `src/data/mock.ts`
+- Set `EXPO_PUBLIC_MOCK_AUTH=true` in your `.env` to bypass Google Sign-In during development
+- The `android/` and `ios/` folders are git-ignored and generated locally on each machine
 
-If anything fails during setup, paste the install output and I can help troubleshoot.
+If anything fails during setup, paste the error and ask the team for help.

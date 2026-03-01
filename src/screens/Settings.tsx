@@ -2,6 +2,7 @@ import { Ionicons, FontAwesome5 } from "@expo/vector-icons";
 import type { NavigationProp } from "@react-navigation/native";
 import Constants from "expo-constants";
 import React from "react";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import {
   SafeAreaView,
   View,
@@ -48,9 +49,10 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     if (action === "logout" && navigation) {
       try {
         if (!mockAuthMode) {
+          // Sign out from both Supabase AND Google
           await supabase.auth.signOut();
+          await GoogleSignin.signOut();
         }
-        // Reset navigation to LoginChoice to clear history
         navigation.reset({
           index: 0,
           routes: [{ name: "LoginChoice" as never }],
@@ -61,13 +63,11 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
       }
     }
     if (action === "switch" && navigation) {
-      // Similar to logout for now
       navigation.reset({
         index: 0,
         routes: [{ name: "LoginChoice" as never }],
       });
     }
-    // Handle other actions
   };
 
   const renderSection = (

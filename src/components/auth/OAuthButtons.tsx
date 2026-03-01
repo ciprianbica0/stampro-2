@@ -1,106 +1,82 @@
+import {
+  GoogleSignin,
+  isSuccessResponse,
+  statusCodes,
+} from "@react-native-google-signin/google-signin";
 import { useNavigation } from "@react-navigation/native";
-import { makeRedirectUri } from "expo-auth-session";
-import * as QueryParams from "expo-auth-session/build/QueryParams";
-import * as WebBrowser from "expo-web-browser";
-import React from "react";
-import { TouchableOpacity, Text, View } from "react-native";
+import React, { useEffect } from "react";
+import { TouchableOpacity, Text, View, Alert } from "react-native";
 import tw from "twrnc";
 
 import { supabase } from "../../lib/supabase";
 
-WebBrowser.maybeCompleteAuthSession();
-
 export default function OAuthButtons() {
   const [loading, setLoading] = React.useState(false);
   const navigation = useNavigation();
-  const mockAuthMode = __DEV__ && process.env.EXPO_PUBLIC_MOCK_AUTH !== "false";
+  
+  // FORCE mock mode off for now to test real Google Sign-In
+  // Change this to 'true' only if you want to skip Google and just log in
+  const mockAuthMode = false; 
 
-  // Helper to handle the OAuth flow
+  useEffect(() => {
+    GoogleSignin.configure({
+      webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID!, 
+      scopes: ["profile", "email"],
+    });
+  }, []);
+
   const signInWithGoogle = async () => {
+    console.log("Button pressed! Starting sign in flow..."); // Javascript Console Log
     setLoading(true);
+    
     try {
       if (mockAuthMode) {
-        // @ts-expect-error - root navigator route typing not wired here
+        console.log("Mock mode enabled, skipping Google Sign-In");
+        // @ts-expect-error - navigation is loosely typed
         navigation.replace("HomeTabs");
         return;
       }
 
-      // 1. Create the deep link URL that Supabase should redirect back to
-      // This will look like: stampro://
-      const redirectTo = makeRedirectUri({
-        scheme: "stampro",
-      });
+      // 1. Check if Play Services are available
+      console.log("Checking Play Services...");
+      await GoogleSignin.hasPlayServices();
 
-      console.log("Redirecting to:", redirectTo);
+      // 2. Perform the native sign-in
+      console.log("Requesting Google Sign-In...");
+      const response = await GoogleSignin.signIn();
 
-      // 2. Start the OAuth flow with Supabase
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo,
-          skipBrowserRedirect: true, // We will handle the browser manually
-        },
-      });
+      // 3. Authenticate with Supabase using the ID token
+      if (isSuccessResponse(response)) {
+        console.log("Google Sign-In success, authenticating with Supabase...");
+        
+        const { data, error } = await supabase.auth.signInWithIdToken({
+          provider: "google",
+          token: response.data.idToken,
+        });
 
-      if (error) throw error;
-      if (!data?.url) throw new Error("No URL returned from Supabase");
-
-      // 3. Open the browser
-      const result = await WebBrowser.openAuthSessionAsync(
-        data.url,
-        redirectTo,
-      );
-
-      // 4. Handle the result (parse the URL parameter)
-      if (result.type === "success") {
-        const { url } = result;
-
-        // Supabase returns tokens in the URL fragment (after #)
-        // expo-auth-session's getQueryParams might not see the fragment correctly depending on version.
-        // We'll manually extract the tokens for robustness.
-
-        let accessToken = "";
-        let refreshToken = "";
-
-        if (url.includes("#")) {
-          const fragment = url.split("#")[1];
-          const fragParams = new URLSearchParams(fragment || "");
-          accessToken = fragParams.get("access_token") ?? "";
-          refreshToken = fragParams.get("refresh_token") ?? "";
-        } else if (url.includes("?")) {
-          const query = url.split("?")[1];
-          const queryParams = new URLSearchParams(query || "");
-          accessToken = queryParams.get("access_token") ?? "";
-          refreshToken = queryParams.get("refresh_token") ?? "";
+        if (error) {
+            console.error("Supabase Auth Error:", error);
+            throw error;
         }
-
-        if (accessToken && refreshToken) {
-          const { error: sessionError } = await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken,
-          });
-          if (sessionError) throw sessionError;
-        } else {
-          // Check for standard query params as fallback
-          const { params, errorCode } = QueryParams.getQueryParams(url);
-          if (errorCode) throw new Error(errorCode);
-          if (params.error)
-            throw new Error(params.error_description || "Auth failed");
-
-          if (params.access_token && params.refresh_token) {
-            const { error: sessionError } = await supabase.auth.setSession({
-              access_token: params.access_token,
-              refresh_token: params.refresh_token,
-            });
-            if (sessionError) throw sessionError;
-          } else {
-            throw new Error("No session tokens found in callback URL");
-          }
-        }
+        
+        console.log("Supabase Auth Success:", data);
+        navigation.replace("HomeTabs");
+      } else {
+        console.log("No response data from Google Sign-In");
       }
-    } catch (error) {
-      console.error("Google Sign-In Error:", error);
-      alert("Failed to sign in with Google");
+    } catch (error: any) {
+      console.error("Sign-In Error Details:", JSON.stringify(error, null, 2)); // Detailed logging
+      
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+        // User cancelled, usually no need to alert
+        console.log("User cancelled login");
+      } else if (error.code === statusCodes.IN_PROGRESS) {
+        Alert.alert("Notice", "Sign in is already in progress");
+      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        Alert.alert("Error", "Google Play Services not available or outdated");
+      } else {
+        Alert.alert("Sign In Failed", error.message || "An unknown error occurred");
+      }
     } finally {
       setLoading(false);
     }
