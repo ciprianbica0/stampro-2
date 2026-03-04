@@ -9,6 +9,8 @@ import {
   TouchableOpacity,
   Text,
   ScrollView,
+  Image,
+  Platform,
 } from "react-native";
 import tw from "twrnc";
 
@@ -23,7 +25,7 @@ interface SettingsScreenProps {
 
 export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const [user, setUser] = React.useState<User>({
-    username: "Andrei",
+    username: "",
     type: "customer",
   });
   const [loading, setLoading] = React.useState(true);
@@ -131,14 +133,34 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
           style={tw`bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-8 items-center`}
         >
           <View
-            style={tw`w-20 h-20 rounded-full bg-[#EFEBE9] mb-3 items-center justify-center border-2 border-[#D7CCC8]`}
+            style={tw`w-20 h-20 rounded-full bg-[#EFEBE9] mb-3 items-center justify-center border-2 border-[#D7CCC8] overflow-hidden`}
           >
-            {/* Placeholder Icon */}
-            <FontAwesome5
-              name={isCafe ? "store" : "user"}
-              size={32}
-              color="#8D6E63"
-            />
+            {user.avatar ? (
+              Platform.OS === "web" ? (
+                // @ts-ignore - native img element for web compatibility with Google images
+                <img
+                  src={user.avatar}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  referrerPolicy="no-referrer"
+                  alt="Avatar"
+                />
+              ) : (
+                <Image 
+                  source={{ uri: user.avatar }} 
+                  style={tw`w-full h-full`} 
+                />
+              )
+            ) : !isCafe && user.username ? (
+              <Text style={tw`text-4xl font-bold text-[#8D6E63]`}>
+                {user.username.charAt(0).toUpperCase()}
+              </Text>
+            ) : (
+              <FontAwesome5
+                name={isCafe ? "store" : "user"}
+                size={32}
+                color="#8D6E63"
+              />
+            )}
           </View>
           <Text style={tw`text-xl font-bold text-[#3E2723] mb-1 text-center`}>
             {isCafe ? "Daily Grind Coffee Co." : user.username || "Guest User"}

@@ -32,7 +32,7 @@ export const SERVICE_CONFIG = {
   DEFAULT_TIMEOUT: 10000,
 
   // Whether to use mock data in development
-  USE_MOCKS_IN_DEV: true,
+  USE_MOCKS_IN_DEV: false,
 
   // Delay for mock data responses (in ms)
   MOCK_DELAY: 400,

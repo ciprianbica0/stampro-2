@@ -27,6 +27,7 @@ export const supabaseUsersService = {
       const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
 
       if (authError || !authUser) {
+        console.log("No authenticated Supabase user found");
         // Not logged in or error -> fallback to a locally persisted cafe session (we support a simple username/password cafe login)
         try {
           const local = await AsyncStorage.getItem("cafe_session");
@@ -37,24 +38,45 @@ export const supabaseUsersService = {
         return null;
       }
 
-      // 2. Fetch the user profile from our valid public.users table
+      console.log("Auth User Metadata:", JSON.stringify(authUser.user_metadata, null, 2));
+
+      const avatarUrl = authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || authUser.user_metadata?.image;
+      console.log("Found Avatar URL:", avatarUrl);
+
+      // 2. Fetch the user profile from our valid public.users table (use maybeSingle instead of single)
       const { data, error } = await supabase
         .from(SUPABASE_TABLES.USERS)
         .select("id, username, type")
         .eq("id", authUser.id)
-        .single();
+        .maybeSingle();
+
+      // If no profile found in database (e.g. first login), use metadata
+      if (!data && !error) {
+        console.warn("User profile not found in DB, using auth metadata");
+        return {
+          id: authUser.id,
+          username: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email || "User",
+          type: "customer",
+          avatar: avatarUrl
+        } as User;
+      }
 
       if (error) {
         console.error("Supabase error fetching user profile:", error);
         // Fallback: If auth exists but profile doesn't (rare race condition), return basic info
         return {
           id: authUser.id,
-          username: authUser.user_metadata?.full_name || authUser.email || "User",
-          type: "customer"
+          username: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email || "User",
+          type: "customer",
+          avatar: avatarUrl
         } as User;
       }
 
-      return data as User;
+      return {
+        ...(data as User),
+        username: authUser.user_metadata?.full_name || authUser.user_metadata?.name || data.username,
+        avatar: avatarUrl
+      };
     } catch (err) {
       console.error("Unexpected error fetching user:", err);
       return null;

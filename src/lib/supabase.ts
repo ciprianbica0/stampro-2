@@ -17,6 +17,6 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     storage: AsyncStorage,
     autoRefreshToken: !mockAuthMode,
     persistSession: !mockAuthMode,
-    detectSessionInUrl: false,
+    detectSessionInUrl: true,
   },
 });

@@ -70,10 +70,10 @@ export const apiService = {
 
       // Fallback if no user found
       console.warn("No user found in Supabase, returning default");
-      return { username: "Andrei", type: "customer" };
+      return { username: "Guest", type: "customer" };
     } catch (error) {
       console.error("Failed to fetch user:", error);
-      return { username: "Andrei", type: "customer" };
+      return { username: "Guest", type: "customer" };
     }
   },
 

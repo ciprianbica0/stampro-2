@@ -1,7 +1,7 @@
 import type { NavigationProp } from "@react-navigation/native";
 import Constants from "expo-constants";
 import React from "react";
-import { View, Text, TouchableOpacity, ScrollView, Image, StatusBar } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, Image, StatusBar, ActivityIndicator } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import tw from "twrnc";
 
@@ -31,6 +31,40 @@ export default function LoginChoiceScreen({
   const [cafeModalVisible, setCafeModalVisible] = React.useState(false);
   const [cafeLoading, setCafeLoading] = React.useState(false);
   const [cafeError, setCafeError] = React.useState<string | null>(null);
+  const [checkingSession, setCheckingSession] = React.useState(true);
+
+  // Check for existing session on mount (handles OAuth redirect on web)
+  React.useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: "HomeTabs" as never }],
+        });
+      } else {
+        setCheckingSession(false);
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: "HomeTabs" as never }],
+        });
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [navigation]);
+
+  if (checkingSession) {
+    return (
+      <View style={[tw`flex-1 items-center justify-center`, { backgroundColor: "#FFF5E6" }]}>
+        <ActivityIndicator size="large" color="#3E2723" />
+      </View>
+    );
+  }
 
   return (
     <View style={[tw`flex-1 relative overflow-hidden`, { backgroundColor: "#FFF5E6" }]}>

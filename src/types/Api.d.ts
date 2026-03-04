@@ -2,6 +2,7 @@ export type User = {
   id?: string;
   username: string;
   type: "customer" | "cafe";
+  avatar?: string;
 };
 
 export type Card = {
