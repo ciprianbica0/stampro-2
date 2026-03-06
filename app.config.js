@@ -41,5 +41,15 @@ export default {
     extra: {
       EXPO_APP_VERSION: process.env.EXPO_APP_VERSION,
     },
+    plugins: [
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          iosUrlScheme: (process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || "").trim()
+            ? process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID.trim().split('.').reverse().join('.')
+            : "com.googleusercontent.apps.placeholder"
+        }
+      ]
+    ],
   },
 };
