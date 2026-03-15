@@ -14,6 +14,7 @@ type DashboardProps = NativeStackScreenProps<HomeStackParamList, "Dashboard">;
 
 export default function Dashboard({ navigation }: DashboardProps) {
   const [cards, setCards] = React.useState<Card[]>([]);
+  const [cafes, setCafes] = React.useState<Cafe[]>([]); // <-- Add state for cafes
 
   const [user, setUser] = React.useState<{ username: string; id?: string }>({
     username: "",
@@ -25,12 +26,14 @@ export default function Dashboard({ navigation }: DashboardProps) {
   React.useEffect(() => {
     const loadData = async () => {
       try {
-        const [cardsData, userData] = await Promise.all([
+        const [cardsData, userData, cafesData] = await Promise.all([
           apiService.getCards(),
           apiService.getUser(),
+          apiService.getCafes(),
         ]);
         setCards(cardsData);
         setUser(userData);
+        setCafes(cafesData);
       } catch (error) {
         console.error("Dashboard data load error:", error);
       }
@@ -47,47 +50,34 @@ export default function Dashboard({ navigation }: DashboardProps) {
   }, [user.username]);
 
   const progressItems = React.useMemo(() => {
-    const fallbackItems = [
-      {
-        id: "fallback-1",
-        title: "Free Latte - Cafe Nero",
-        current: 2,
-        total: 4,
-        image:
-          "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&q=80",
-      },
-      {
-        id: "fallback-2",
-        title: "Pastry Reward - Starbucks",
-        current: 3,
-        total: 5,
-        image:
-          "https://images.unsplash.com/photo-1555507036-ab794f4afe5a?w=300&q=80",
-      },
-      {
-        id: "fallback-3",
-        title: "Special Drink - Costa Coffee",
-        current: 1,
-        total: 3,
-        image:
-          "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300&q=80",
-      },
-    ];
-
-    const mapped = cards.slice(0, 3).map((card, index) => ({
+    // 1. Map actual active loyalty cards first
+    const mappedCards = cards.slice(0, 3).map((card) => ({
       id: card.id,
       title: `Free Latte - ${card.businessName ?? card.brand ?? "Partner Cafe"}`,
       current: card.stamps,
       total: card.totalStamps,
-      image: fallbackItems[index]?.image ?? fallbackItems[0].image,
+      image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&q=80",
     }));
 
-    if (mapped.length === 3) {
-      return mapped;
+    // If they already have 3 active cards, we're done
+    if (mappedCards.length === 3) {
+      return mappedCards;
     }
 
-    return [...mapped, ...fallbackItems.slice(mapped.length)];
-  }, [cards]);
+    // 2. Fetch missing slots from the cafes table
+    const slotsToFill = 3 - mappedCards.length;
+
+    const dynamicFallbacks = cafes.slice(0, slotsToFill).map((cafe, index) => ({
+      id: `fallback-cafe-${index}`, // Your Api.d.ts doesn't enforce Cafe 'id' yet, use index if needed
+      title: `Start earning - ${cafe.username}`,
+      current: 0,
+      total: cafe.stamp_target,
+      image: "https://images.unsplash.com/photo-1555507036-ab794f4afe5a?w=300&q=80",
+    }));
+
+    // 3. Combine user's cards with suggested cafes
+    return [...mappedCards, ...dynamicFallbacks];
+  }, [cards, cafes]);
 
   return (
     <SafeAreaView style={tw`flex-1 bg-[#F2F0ED]`}>

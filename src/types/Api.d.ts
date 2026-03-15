@@ -6,17 +6,21 @@ export type User = {
 };
 
 export type Card = {
-  id: string;
-  brand: string;
-  progress: number;
-  target: number;
+  id: string; // The Card ID (or a virtual ID like "virtual-cafe-123" if not started yet)
+  cafeId?: string; // Link to the cafe
+  
+  // Progress Data
   stamps: number;
   totalStamps: number;
-  // Business branding fields
-  logo?: string; // URL to business logo
-  businessName?: string; // Full business name
-  location?: string; // Business location/address
-  brandColor?: string; // Primary brand color (hex)
+  target: number;
+  progress: number; // 0 to 100 percentage
+  
+  // UI / Branding Data (Populated from the Cafe table)
+  brand: string;
+  businessName?: string; 
+  logo?: string; 
+  location?: string; 
+  brandColor?: string; 
 };
 
 export type Offer = {
@@ -30,6 +34,7 @@ export type Offer = {
 export type Cafe = {
   username: string;
   type: string;
+  stamp_target?: number;
 };
 
 export type CreateOfferRequest = {

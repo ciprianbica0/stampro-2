@@ -77,7 +77,7 @@ export const supabaseCafesService = {
     try {
       const { data, error } = await supabase
         .from(SUPABASE_TABLES.CAFES)
-        .select("username, type")
+        .select("username, type,stamp_target")
         .order("created_at", { ascending: false });
 
       if (error) {

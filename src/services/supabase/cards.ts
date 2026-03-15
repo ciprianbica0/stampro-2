@@ -22,11 +22,18 @@ export const supabaseCardsService = {
    */
   async getCards(): Promise<Card[]> {
     try {
+      // Notice we are asking for cafes(username, brand_color, etc) to automatically do a JOIN
       const { data, error } = await supabase
         .from(SUPABASE_TABLES.CARDS)
-        .select(
-          "id, brand, progress, target, stamps, total_stamps, logo, business_name, location, brand_color",
-        )
+        .select(`
+          id, 
+          stamps, 
+          total_stamps, 
+          cafes (
+            username,
+            brand_color
+          )
+        `)
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -35,17 +42,18 @@ export const supabaseCardsService = {
       }
 
       // Map database fields to domain types
-      return (data || []).map((card) => ({
+      return (data || []).map((card: any) => ({
         id: card.id,
-        brand: card.brand,
+        // Card data
         progress: card.progress,
         target: card.target,
         stamps: card.stamps,
         totalStamps: card.total_stamps,
-        logo: card.logo ?? undefined,
-        businessName: card.business_name ?? undefined,
-        location: card.location ?? undefined,
-        brandColor: card.brand_color ?? undefined,
+        
+        // Cafe relationship data
+        brand: card.cafes?.username || "Unknown Cafe", 
+        businessName: card.cafes?.username,
+        brandColor: card.cafes?.brand_color,
       }));
     } catch (err) {
       console.error("Unexpected error fetching cards:", err);
@@ -65,7 +73,7 @@ export const supabaseCardsService = {
       const { data, error } = await supabase
         .from(SUPABASE_TABLES.CARDS)
         .select(
-          "id, brand, progress, target, stamps, total_stamps, logo, business_name, location, brand_color",
+          "id, brand, stamps, total_stamps, logo, business_name, location, brand_color",
         )
         .eq("id", id)
         .single();
@@ -78,8 +86,6 @@ export const supabaseCardsService = {
       return {
         id: data.id,
         brand: data.brand,
-        progress: data.progress,
-        target: data.target,
         stamps: data.stamps,
         totalStamps: data.total_stamps,
         logo: data.logo ?? undefined,

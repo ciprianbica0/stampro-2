@@ -150,6 +150,22 @@ export const apiService = {
   },
 
   /**
+   * Get all cafes from Supabase
+   */
+  async getCafes(): Promise<Cafe[]> {
+    if (useMocks) {
+      return [MOCK_CAFE]; // or return some mock array
+    }
+
+    try {
+      return await supabaseCafesService.getAllCafes();
+    } catch (error) {
+      console.error("Failed to fetch cafes:", error);
+      return [];
+    }
+  },
+
+  /**
    * Create a new offer in Supabase
    */
   async createOffer(offer: CreateOfferRequest): Promise<Offer> {
