@@ -11,17 +11,19 @@ import tw from "twrnc";
 import { supabase } from "../../lib/supabase";
 
 export default function OAuthButtons() {
+  const [loading, setLoading] = React.useState(false);
   const navigation = useNavigation<any>();
-  const [loading, setLoading] = useState(false);
+
+  // FORCE mock mode off for now to test real Google Sign-In
+  // Change this to 'true' only if you want to skip Google and just log in
   const mockAuthMode = false;
 
   useEffect(() => {
-    if (Platform.OS !== "web") {
-      GoogleSignin.configure({
-        webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID!,
-        scopes: ["profile", "email"],
-      });
-    }
+    GoogleSignin.configure({
+      webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID!,
+      iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || "PLACEHOLDER.apps.googleusercontent.com",
+      scopes: ["profile", "email"],
+    });
   }, []);
 
   const signInWithGoogle = async () => {
@@ -66,6 +68,10 @@ export default function OAuthButtons() {
       // 3. Authenticate with Supabase using the ID token
       if (isSuccessResponse(response)) {
         console.log("Google Sign-In success, authenticating with Supabase...");
+
+        if (!response.data.idToken) {
+          throw new Error("Missing ID token from Google Sign-In");
+        }
 
         const { data, error } = await supabase.auth.signInWithIdToken({
           provider: "google",
