@@ -114,11 +114,11 @@ The PostgreSQL database consists of three main tables:
 
 ---
 
-## Testing Approach
+## 🛡 Testing & Security
 
 The project uses **Vitest** for integration testing. 
-Rather than writing brittle UI snapshot tests, the testing strategy focuses on the critical data layer:
-- **Service Tests:** Verifies that the Supabase client correctly fetches and mutates data.
+The testing strategy focuses on the data and security layer:
+- **Service Tests:** Verifies that the Supabase client correctly fetches and updates data.
 - **Integration & Security Tests:** Tests run directly against a development Supabase instance. These verify not just the logic, but that the **Row-Level Security (RLS)** policies correctly reject unauthorized inserts or reads.
 
 Run the tests via:
@@ -130,10 +130,8 @@ npx vitest run
 
 ## AI Collaboration
 
-This project was built using AI pair-programming tools (Claude / Gemini).
-- **What AI was used for:** Scaffolding React Native UI components, writing complex SQL/Supabase queries, and generating test boilerplate.
-
-
+This project was built with the help of AI (Claude / Gemini).
+- **What we used it for:** Generating UI components, writing complex SQL queries, and creating test boilerplate.
 ---
 
 ## Notes

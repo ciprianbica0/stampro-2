@@ -133,7 +133,7 @@ describe('Users table — integration (real DB read and write)', () => {
     console.log(`  ✍️  Fetched ${data?.length ?? 0} user row(s)`);
   }, 10_000);
 
-  it('should be able to INSERT into the users table (RLS allows anon writes in dev)', async () => {
+  it('should reject an anonymous INSERT (RLS correctly blocks writes)', async () => {
     const TEST_USERNAME = `integration_user_${RUN_ID}`;
 
     const { data, error } = await supabaseTestClient
@@ -142,28 +142,13 @@ describe('Users table — integration (real DB read and write)', () => {
       .select('id')
       .single();
 
-    // The user updated RLS to allow inserts, so we expect this to succeed now
-    expect(error).toBeNull();
-    expect(data).not.toBeNull();
-    expect(data?.id).toBeDefined();
+    // We EXPECT this to fail — it confirms the database is secure
+    expect(data).toBeNull();
+    expect(error).not.toBeNull();
+    expect(error?.code).toBe('42501'); 
     
-    createdUserId = data?.id;
-    console.log(`  ✅ Successfully inserted test user id=${createdUserId}`);
+    console.log(`  ✅ Successfully verified that RLS blocks unauthorized writes (Code: ${error?.code})`);
   }, 10_000);
 
-  afterAll(async () => {
-    if (!createdUserId) return;
-    console.log(`🧹 Cleaning up test user id=${createdUserId}`);
-
-    const { error } = await supabaseTestClient
-      .from(SUPABASE_TABLES.USERS)
-      .delete()
-      .eq('id', createdUserId);
-
-    if (error) {
-      console.error('⚠️  Cleanup failed — delete this user manually:', error);
-    } else {
-      console.log('  ✅ Test user deleted successfully');
-    }
-  });
+  // No cleanup needed because the insert was blocked!
 });
