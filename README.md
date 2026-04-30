@@ -92,6 +92,7 @@ npm run android      # Build and run on Android
 npm run lint         # Run ESLint
 npm run lint:fix     # Auto-fix lint issues
 npx tsc --noEmit     # Type-check without building
+npx vitest           # Run the test suite
 ```
 
 ---
@@ -100,15 +101,45 @@ npx tsc --noEmit     # Type-check without building
 
 - **Frontend:** React Native + Expo (TypeScript)
 - **Backend:** Supabase (Auth, Database, Edge Functions)
-- **Auth:** Google Sign-In via `@react-native-google-signin/google-signin` + Supabase ID token verification
+- **Auth:** Magic Link (OTP) & Google Sign-In via `@react-native-google-signin/google-signin`
 - **Styling:** twrnc (Tailwind for React Native)
+- **Testing:** Vitest (Integration testing against Supabase)
+
+### Data Structure
+The PostgreSQL database consists of three main tables:
+- `users`: Managed via Supabase Auth triggers. Stores user profiles.
+- `cards`: Represents loyalty cards. Tracks `stamps` and `total_stamps` for a specific user.
+- `offers` & `cafes`: Stores the rewards and participating cafes.
+*All database access is secured via PostgreSQL Row-Level Security (RLS) policies to ensure users can only access their own data.*
+
+---
+
+## Testing Approach
+
+The project uses **Vitest** for integration testing. 
+Rather than writing brittle UI snapshot tests, the testing strategy focuses on the critical data layer:
+- **Service Tests:** Verifies that the Supabase client correctly fetches and mutates data.
+- **Integration & Security Tests:** Tests run directly against a development Supabase instance. These verify not just the logic, but that the **Row-Level Security (RLS)** policies correctly reject unauthorized inserts or reads.
+
+Run the tests via:
+```bash
+npx vitest run
+```
+
+---
+
+## AI Collaboration
+
+This project was built using AI pair-programming tools (Claude / Gemini).
+- **What AI was used for:** Scaffolding React Native UI components, writing complex SQL/Supabase queries, and generating test boilerplate.
+
 
 ---
 
 ## Notes
 
 - Mock data is located in `src/data/mock.ts`
-- Set `EXPO_PUBLIC_MOCK_AUTH=true` in your `.env` to bypass Google Sign-In during development
-- The `android/` and `ios/` folders are git-ignored and generated locally on each machine
+- Set `EXPO_PUBLIC_MOCK_AUTH=true` in your `.env` to bypass Auth during development.
+- The `android/` and `ios/` folders are git-ignored and generated locally.
 
 If anything fails during setup, paste the error and ask the team for help.
