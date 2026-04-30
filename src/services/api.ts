@@ -193,6 +193,22 @@ export const apiService = {
   },
 
   /**
+   * Delete an offer from Supabase
+   */
+  async deleteOffer(id: string): Promise<boolean> {
+    if (useMocks) {
+      return true;
+    }
+
+    try {
+      return await supabaseOffersService.deleteOffer(id);
+    } catch (error) {
+      console.error("Failed to delete offer:", error);
+      return false;
+    }
+  },
+
+  /**
    * Get user QR code URL
    * Returns a URL for a QR code image that represents the user's ID
    * For now, uses a placeholder QR code generator

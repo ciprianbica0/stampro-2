@@ -31,6 +31,17 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const [loading, setLoading] = React.useState(true);
   const mockAuthMode = __DEV__ && process.env.EXPO_PUBLIC_MOCK_AUTH !== "false";
 
+  const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+  const timerRef = React.useRef<NodeJS.Timeout | null>(null);
+
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setToastMessage(null);
+    }, 2000);
+  };
+
   React.useEffect(() => {
     const loadUser = async () => {
       try {
@@ -86,7 +97,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
         {items.map((item, index) => (
           <TouchableOpacity
             key={item.label}
-            onPress={() => item.action && handlePress(item.action)}
+            onPress={() => item.action ? handlePress(item.action) : showToast(`${item.label} is coming soon!`)}
             style={tw`p-4 flex-row items-center justify-between ${index < items.length - 1 ? "border-b border-gray-100" : ""}`}
             accessibilityLabel={item.label}
           >
@@ -171,6 +182,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
 
           <TouchableOpacity
             style={tw`bg-[#FDF8F2] py-2 px-6 rounded-lg border border-[#D7CCC8]`}
+            onPress={() => showToast("Profile customization is coming soon!")}
           >
             <Text style={tw`text-[#5D4037] font-semibold text-sm`}>
               Edit {isCafe ? "Cafe " : ""}Profile
@@ -215,10 +227,25 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
             v{Constants.expoConfig?.extra?.EXPO_APP_VERSION ?? "1.0.0"}
           </Text>
           <Text style={tw`text-xs text-[#A1887F]`}>
-            © 2024 Stampro Solutions
+            © 2026 Stampro Solutions
           </Text>
         </View>
       </ScrollView>
+
+      {/* Toast Notification */}
+      {toastMessage ? (
+        <View
+          style={[
+            tw`absolute bottom-24 self-center bg-[#3E2723] px-6 py-3 rounded-full shadow-lg`,
+            { zIndex: 9999, elevation: 5 },
+          ]}
+          pointerEvents="none"
+        >
+          <Text style={tw`text-white font-medium text-center`}>
+            {toastMessage}
+          </Text>
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }

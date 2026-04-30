@@ -72,9 +72,16 @@ export const supabaseUsersService = {
         } as User;
       }
 
+      let resolvedUsername = authUser.user_metadata?.full_name || authUser.user_metadata?.name || data.username;
+      
+      // Fix for magic link users where the database trigger sets 'new customer'
+      if (resolvedUsername === "new customer" || resolvedUsername === "New Customer") {
+        resolvedUsername = authUser.email ? authUser.email.split("@")[0] : "User";
+      }
+
       return {
         ...(data as User),
-        username: authUser.user_metadata?.full_name || authUser.user_metadata?.name || data.username,
+        username: resolvedUsername,
         avatar: avatarUrl
       };
     } catch (err) {

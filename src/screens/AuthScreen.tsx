@@ -82,27 +82,29 @@ export default function AuthScreen() {
       <SafeAreaView style={tw`flex-1 bg-[#FFF5E6]`}>
         <StatusBar barStyle="dark-content" />
         <View style={tw`flex-1 px-8 justify-center items-center`}>
-          <Text style={tw`text-5xl mb-6`}>📬</Text>
-          <Text style={tw`text-2xl font-bold text-[#3E2723] text-center mb-3`}>
-            Check your email
-          </Text>
-          <Text style={tw`text-[#5D4037] text-center text-base mb-2`}>
-            We sent a magic link to:
-          </Text>
-          <Text style={tw`text-[#3E2723] font-bold text-center text-base mb-8`}>
-            {email.trim()}
-          </Text>
-          <Text style={tw`text-[#8D6E63] text-center text-sm mb-10`}>
-            Tap the link in the email to sign in instantly. No password needed.
-          </Text>
-          <TouchableOpacity
-            style={tw`w-full bg-[#3E2723] py-3 rounded-xl items-center mb-4`}
-            onPress={() => {
-              setAwaitingConfirmation(false);
-            }}
-          >
-            <Text style={tw`text-white font-bold text-base`}>Back to Sign In</Text>
-          </TouchableOpacity>
+          <View style={tw`w-full max-w-sm items-center`}>
+            <Text style={tw`text-5xl mb-6`}>📬</Text>
+            <Text style={tw`text-2xl font-bold text-[#3E2723] text-center mb-3`}>
+              Check your email
+            </Text>
+            <Text style={tw`text-[#5D4037] text-center text-base mb-2`}>
+              We sent a magic link to:
+            </Text>
+            <Text style={tw`text-[#3E2723] font-bold text-center text-base mb-8`}>
+              {email.trim()}
+            </Text>
+            <Text style={tw`text-[#8D6E63] text-center text-sm mb-10`}>
+              Tap the link in the email to sign in instantly. No password needed.
+            </Text>
+            <TouchableOpacity
+              style={tw`w-full bg-[#3E2723] py-3 rounded-xl items-center mb-4`}
+              onPress={() => {
+                setAwaitingConfirmation(false);
+              }}
+            >
+              <Text style={tw`text-white font-bold text-base`}>Back to Sign In</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </SafeAreaView>
     );

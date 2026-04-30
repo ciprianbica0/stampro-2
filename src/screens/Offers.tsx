@@ -9,6 +9,8 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   Image,
+  Alert,
+  Platform,
 } from "react-native";
 import Svg, { Circle, G } from "react-native-svg";
 import tw from "twrnc";
@@ -75,6 +77,42 @@ export default function OffersScreen() {
     loadUserAndOffers().catch(() => {});
     return unsub;
   }, [navigation]);
+
+  const handleDeleteOffer = async (id: string) => {
+    const executeDelete = async () => {
+      setLoadingOffers(true);
+      const success = await apiService.deleteOffer(id);
+      if (success) {
+        setOffers((prev) => prev.filter((o) => o.id !== id));
+      } else {
+        if (Platform.OS === "web") {
+          window.alert("Failed to delete offer.");
+        } else {
+          Alert.alert("Error", "Failed to delete offer.");
+        }
+      }
+      setLoadingOffers(false);
+    };
+
+    if (Platform.OS === "web") {
+      if (window.confirm("Are you sure you want to delete this offer?")) {
+        await executeDelete();
+      }
+    } else {
+      Alert.alert(
+        "Delete Offer",
+        "Are you sure you want to delete this offer?",
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Delete",
+            style: "destructive",
+            onPress: executeDelete,
+          },
+        ]
+      );
+    }
+  };
 
   const activeCard = cards[0];
   const stamps = activeCard?.stamps ?? 7;
@@ -167,7 +205,14 @@ export default function OffersScreen() {
                       {o.subtitle ? <Text style={tw`text-sm text-[#7B8BA3] mt-1`}>{o.subtitle}</Text> : null}
                     </View>
 
-                    <Text style={tw`text-sm text-[#7B8BA3]`}>{o.stamps}★</Text>
+                    <Text style={tw`text-sm text-[#7B8BA3] mr-3`}>{o.stamps}★</Text>
+
+                    <TouchableOpacity
+                      style={tw`p-2 bg-red-50 rounded-full`}
+                      onPress={() => handleDeleteOffer(o.id)}
+                    >
+                      <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                    </TouchableOpacity>
                   </View>
                 ))}
               </View>
